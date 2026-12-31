@@ -99,24 +99,27 @@
       display: flex; align-items: center; justify-content: center; gap: 10px;
       margin: 0 auto 10px; color: #fff; font-weight: 800;
     }
+    #setupStepLabel { margin: 0 auto 10px; font-weight: 900; }
     .setup-main select, .player-card input, .player-card select {
       width: 100%; min-height: 38px; padding: 6px 9px;
       color: #1e1b2e; background: #fff; border: 2px solid #7288b5;
       border-radius: 9px; font: inherit;
     }
     .setup-main select { width: 90px; }
-    #playerFields {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 8px; text-align: left; margin-bottom: 8px;
-    }
+    #playerFields { margin-bottom: 8px; }
     .player-card {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px;
-      padding: 9px; color: #211c30; background: rgba(250,246,237,0.96);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;
+      padding: 12px; color: #211c30; background: rgba(250,246,237,0.96);
       border: 2px solid #d6b967; border-radius: 12px;
     }
-    .player-card label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 800; }
-    .player-card label:first-child { grid-column: 1 / -1; }
+    .player-card label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 800; }
     .player-card input, .player-card select { font-size: 14px; }
+    .difficulty-hint { color: #385181; font-size: 12px; font-weight: 800; }
+    #setupNavigation { display: flex; justify-content: center; gap: 10px; }
+    #setupBack {
+      background: #e8edfb; color: #24365f; border: 3px solid #fff; border-radius: 18px;
+      padding: 10px 22px; font-size: clamp(15px, 2vw, 21px); font-weight: 900; cursor: pointer;
+    }
     #setupError { min-height: 20px; margin: 0 0 5px; color: #ffd1c8; font-weight: 800; }
     #startBtn {
       background: linear-gradient(180deg, #ffe28c 0%, #f4b942 100%);
@@ -205,6 +208,18 @@
       margin-bottom: 10px; border-bottom: 2.5px solid #d5cebd; padding-bottom: 8px;
     }
     .modal-head h2 { margin: 0; font-size: clamp(16px, 2vw, 23px); color: var(--poke-blue); }
+    #puzAssignment {
+      margin: 0 0 12px; padding: 10px 12px; border: 2px solid #d5ad47; border-radius: 12px;
+      background: #fff1bb; color: #392a08; font-weight: 900; text-align: center;
+    }
+    #app.theme-50runs .hud-pill { border-color: #a4cf2a; }
+    #app.theme-50runs .modal-card { border-color: #075878; }
+    #app.theme-50runs .modal-head h2 { color: #075878; }
+    #app.theme-50runs #puzAssignment { border-color: #a4cf2a; background: #eff8d3; color: #16455b; }
+    #app.theme-50runs .puz-btn {
+      border-color: #075878; background: #f1f6de; color: #16455b; box-shadow: 0 4px 0 #06445d;
+    }
+    #app.theme-50runs .puz-btn.correct { border-color: #8eb721; }
     .close-btn {
       background: #c94a3d; color: #fff; border: 2px solid var(--ink); border-radius: 10px;
       padding: 6px 12px; font-weight: 800; cursor: pointer;
@@ -463,6 +478,7 @@
           <h2 id="puzTitle">Rätsel</h2>
           <button class="close-btn" id="closePuz" type="button">Später</button>
         </div>
+        <p id="puzAssignment" aria-live="polite"></p>
         <div id="puzBody"></div>
         <div class="puz-feedback" id="puzFeedback"></div>
       </div>
@@ -473,21 +489,28 @@
       <h1>✨ Die Suche nach den 12 Glitzer-Zahlen ✨</h1>
       <p>
         Ein gemütliches Silvester-Abenteuer in einer pixeligen Villa von oben. Wählt eure Gruppe und gestaltet eure Spielfiguren.
-        Besucht alle 12 reich eingerichteten Räume der Villa, löst abwechslungsreiche Rätsel und geht durch die geöffnete Tür weiter!
+        Frisur, Bart und Outfit legt ihr für jede Figur einzeln fest. Das Rätsel-Level richtet sich nach dem Alter.
+        Besucht alle 12 Räume und geht nach jedem gelösten Rätsel durch die geöffnete Tür weiter!
       </p>
       <form id="playerSetup">
-        <label class="setup-main" for="playerCount">Anzahl der Spieler:
+        <p id="setupStepLabel" aria-live="polite"></p>
+        <label class="setup-main" id="playerCountStep" for="playerCount">Anzahl der Spieler:
           <select id="playerCount" name="playerCount">
             <option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option>
           </select>
         </label>
         <div id="playerFields"></div>
         <p id="setupError" role="alert" aria-live="polite"></p>
-        <button id="startBtn" type="submit">Los geht's! ✨</button>
+        <div id="setupNavigation">
+          <button id="setupBack" type="button">Zurück</button>
+          <button id="startBtn" type="submit">Weiter</button>
+        </div>
       </form>
     </div>
   </div>
 
+  <script src="assets/scene-assets.js"></script>
+  <script src="assets/character-assets.js"></script>
   <script>
     (function () {
       'use strict';
@@ -587,17 +610,17 @@
 
       // ==================== 12 VILLA ROOMS & FAMILY ====================
       var ROOMS = [
-        { id: 1, name: 'Wohnzimmer', floor: '#8e623f', wall: '#664961', rug: '#b54545', who: 'Kleine Schwester', intro: 'Schaut mal, dort beim großen roten Sofa funkelt etwas! Wir suchen drei passende Kissen-Pärchen.' },
-        { id: 2, name: 'Kaminzimmer', floor: '#7d5436', wall: '#543b36', rug: '#853333', who: 'Große Schwester', intro: 'Wie warm der Kamin knistert! Zündet die vier Kerzen in der richtigen Höhen-Reihenfolge an.' },
+        { id: 1, name: 'Wohnzimmer', floor: '#8e623f', wall: '#664961', rug: '#b54545', who: 'Kleine Schwester', intro: 'Schaut mal, dort beim großen roten Sofa funkelt etwas! Wir suchen passende Kissen-Pärchen.' },
+        { id: 2, name: 'Kaminzimmer', floor: '#7d5436', wall: '#543b36', rug: '#853333', who: 'Große Schwester', intro: 'Wie warm der Kamin knistert! Zündet die Kerzen in der richtigen Höhen-Reihenfolge an.' },
         { id: 3, name: 'Küche', floor: '#d6d1c6', wall: '#4d6f6d', rug: '#d9b56c', who: 'Mama & Papa', intro: 'Es duftet nach Silvester-Keksen! Findet beim Herd genau die drei richtigen Zutaten für das Rezept.' },
-        { id: 4, name: 'Esszimmer', floor: '#9c6e46', wall: '#635042', rug: '#476e57', who: 'Kleine Schwester', intro: 'Auf dem gedeckten Esstisch fehlen noch zwei Zeichen! Setzt das Tisch-Muster fort.' },
-        { id: 5, name: 'Kinderzimmer', floor: '#a67b56', wall: '#4f6088', rug: '#ba78aa', who: 'Große Schwester', intro: 'Im Kinderzimmer beim Bett mit dem Teddybär sind vier Spielzeug-Schatten durcheinandergeraten!' },
+        { id: 4, name: 'Esszimmer', floor: '#9c6e46', wall: '#635042', rug: '#476e57', who: 'Kleine Schwester', intro: 'Auf dem gedeckten Esstisch fehlen noch Zeichen! Setzt das Tisch-Muster fort.' },
+        { id: 5, name: 'Kinderzimmer', floor: '#a67b56', wall: '#4f6088', rug: '#ba78aa', who: 'Große Schwester', intro: 'Im Kinderzimmer beim Bett mit dem Teddybär sind Spielzeug-Schatten durcheinandergeraten!' },
         { id: 6, name: 'Bibliothek', floor: '#6e4930', wall: '#40312b', rug: '#3f6349', who: 'Papa', intro: 'Zwischen den vielen bunten Büchern versteckt sich ein geheimes Silvester-Wort. Sortiert die Buchrücken!' },
-        { id: 7, name: 'Musikzimmer', floor: '#8f6544', wall: '#4d3f63', rug: '#805791', who: 'Kleine Schwester', intro: 'Hört genau hin! Spielt die kleine 4-Ton-Melodie auf den Klaviertasten nach.' },
-        { id: 8, name: 'Badezimmer', floor: '#a5ccd8', wall: '#416573', rug: '#ece7da', who: 'Große Schwester', intro: 'Blubber, blubber! Zerplatzt die fünf Seifenblasen in der richtigen Größen-Reihenfolge.' },
-        { id: 9, name: 'Wintergarten', floor: '#6f8757', wall: '#3b5740', rug: '#a88f59', who: 'Mama', intro: 'Mitten im Grünen blüht unser Pflanzen-Memory! Findet alle vier Blüten-Pärchen.' },
+        { id: 7, name: 'Musikzimmer', floor: '#8f6544', wall: '#4d3f63', rug: '#805791', who: 'Kleine Schwester', intro: 'Hört genau hin! Spielt die Melodie auf den Klaviertasten nach.' },
+        { id: 8, name: 'Badezimmer', floor: '#a5ccd8', wall: '#416573', rug: '#ece7da', who: 'Große Schwester', intro: 'Blubber, blubber! Bringt die Seifenblasen in die richtige Größen-Reihenfolge.' },
+        { id: 9, name: 'Wintergarten', floor: '#6f8757', wall: '#3b5740', rug: '#a88f59', who: 'Mama', intro: 'Mitten im Grünen blüht unser Pflanzen-Memory! Findet die Blüten-Pärchen.' },
         { id: 10, name: 'Sternwarte', floor: '#3e425c', wall: '#202642', rug: '#534575', who: 'Kleine Schwester', intro: 'Schaut durch das goldene Teleskop! Wischt oder tippt über alle Sterne am Himmel, um sie zu zählen.' },
-        { id: 11, name: 'Atelier', floor: '#997a58', wall: '#615145', rug: '#b8704f', who: 'Große Schwester', intro: 'Hier wird gemalt! Mischt im Farbmisch-Labor zwei neue Farben für unser Silvester-Bild.' },
+        { id: 11, name: 'Atelier', floor: '#997a58', wall: '#615145', rug: '#b8704f', who: 'Große Schwester', intro: 'Hier wird gemalt! Mischt im Farbmisch-Labor neue Farben für unser Silvester-Bild.' },
         { id: 12, name: 'Uhrenhalle', floor: '#5c4a6b', wall: '#2d243b', rug: '#c99738', who: 'Alle gemeinsam', intro: 'Wir haben es fast geschafft! Setzt alle 12 Zahlen der Reihe nach auf die große Silvester-Uhr!' }
       ];
 
@@ -610,6 +633,7 @@
         { id: 'gloria', name: 'Gloria', role: 'Kleine Schwester', shirt: '#d99e30', pants: '#536477', height: 0.72, hair: 'bob', beard: false, hairColor: '#98583c', skin: '#f1c4a3', style: 'young' }
       ];
       var players = DEFAULT_AVATARS.slice();
+      var is50RunsTheme = false;
       var OUTFITS = [
         { name: 'Korall-Pullover', shirt: '#dc7057', pants: '#4b607b', kind: 'sweater' },
         { name: 'Roter Pullover', shirt: '#c9433e', pants: '#414653', kind: 'sweater' },
@@ -618,6 +642,39 @@
         { name: 'Lila Kleid', shirt: '#a66bc4', pants: '#536477', kind: 'dress' },
         { name: 'Grüner Overall', shirt: '#4ea854', pants: '#3f6349', kind: 'overalls' }
       ];
+      var HAIRSTYLES = [
+        { value: 'auto', name: 'Passend zum Geschlecht' },
+        { value: 'short', name: 'Kurz' },
+        { value: 'shoulder', name: 'Schulterlang' },
+        { value: 'bob', name: 'Bob' },
+        { value: 'bun', name: 'Dutt' },
+        { value: 'neutral', name: 'Neutral' }
+      ];
+      var HAIR_LENGTHS = [
+        { value: 'auto', name: 'Passend zur Frisur' },
+        { value: 'short', name: 'Kurz' },
+        { value: 'medium', name: 'Mittel' },
+        { value: 'long', name: 'Lang' }
+      ];
+      var HAIR_COLORS = [
+        { value: 'auto', name: 'Natürlich (automatisch)' },
+        { value: '#30251f', name: 'Schwarz' },
+        { value: '#49312c', name: 'Dunkelbraun' },
+        { value: '#8a4d3b', name: 'Kastanienbraun' },
+        { value: '#d3a044', name: 'Blond' },
+        { value: '#a94f3b', name: 'Rot' },
+        { value: '#89847e', name: 'Grau' }
+      ];
+      var DIFFICULTY_NAMES = ['Leicht', 'Locker', 'Mittel', 'Schwierig', 'Sehr schwierig'];
+      var setupStep = -1;
+
+      function getDifficultyLevel(age) {
+        return Math.min(5, Math.floor(age / 10) + 1);
+      }
+
+      function getPuzzlePlayer(room) {
+        return players[(room.id - 1) % players.length];
+      }
 
       var state = {
         started: false,
@@ -689,403 +746,24 @@
         c.fillStyle = fill; c.fill();
         c.strokeStyle = '#1e1612'; c.lineWidth = lw || 3; c.stroke();
       }
-      function drawPixelFurniture(x, y, w, h, top, edge) {
-        ctx.fillStyle = 'rgba(25,18,24,0.28)'; ctx.fillRect(x + 5, y + h - 1, w, 8);
-        ctx.fillStyle = edge; ctx.fillRect(x, y, w, h);
-        ctx.fillStyle = top; ctx.fillRect(x + 4, y + 4, w - 8, h - 10);
-        ctx.fillStyle = 'rgba(255,255,255,0.24)'; ctx.fillRect(x + 5, y + 5, w - 10, 3);
-        ctx.fillStyle = 'rgba(32,20,16,0.18)';
-        ctx.fillRect(x + 6, y + h - 10, w - 12, 2);
-        ctx.fillRect(x + 7, y + 9, 2, Math.max(2, h - 21));
-        ctx.fillRect(x + w - 9, y + 9, 2, Math.max(2, h - 21));
-        if (w > 35 && h > 24) {
-          ctx.fillStyle = '#e4c27e';
-          ctx.fillRect(x + 9, y + h - 16, 3, 3);
-          ctx.fillRect(x + w - 12, y + h - 16, 3, 3);
-        }
-      }
-
-      function drawPixelBed(x, y, w, h, blanket) {
-        drawPixelFurniture(x, y, w, h, '#c28b55', '#593a2c');
-        ctx.fillStyle = '#f2e7d2'; ctx.fillRect(x + 9, y + 8, w - 18, h - 16);
-        ctx.fillStyle = '#fff8e8'; ctx.fillRect(x + 13, y + 11, w * 0.32, h * 0.23);
-        ctx.fillRect(x + w * 0.56, y + 11, w * 0.32, h * 0.23);
-        ctx.fillStyle = '#e0d4bf';
-        ctx.fillRect(x + w * 0.49, y + 11, 2, h * 0.24);
-        ctx.fillStyle = blanket; ctx.fillRect(x + 10, y + h * 0.43, w - 20, h * 0.43);
-        ctx.fillStyle = 'rgba(255,255,255,0.28)';
-        ctx.fillRect(x + 13, y + h * 0.46, w - 26, 4);
-        ctx.fillRect(x + 16, y + h * 0.54, w - 32, 2);
-        ctx.fillStyle = 'rgba(34,25,39,0.12)';
-        ctx.fillRect(x + 16, y + h * 0.72, w - 32, 2);
-      }
-
-      function drawPixelTable(x, y, w, h, top) {
-        ctx.fillStyle = 'rgba(25,18,24,0.28)'; ctx.fillRect(x + 5, y + h - 1, w, 8);
-        ctx.fillStyle = '#503727';
-        ctx.fillRect(x + 5, y + h - 3, 7, 11); ctx.fillRect(x + w - 12, y + h - 3, 7, 11);
-        ctx.fillRect(x + 5, y + 3, w - 10, h - 6);
-        ctx.fillStyle = top; ctx.fillRect(x, y, w, h - 4);
-        ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(x + 4, y + 3, w - 8, 3);
-        ctx.fillStyle = 'rgba(64,39,25,0.18)';
-        ctx.fillRect(x + w * 0.24, y + h * 0.3, w * 0.2, 2);
-        ctx.fillRect(x + w * 0.59, y + h * 0.67, w * 0.17, 2);
-        ctx.fillStyle = '#f1dfb9';
-        ctx.fillRect(x + w * 0.43, y + h * 0.38, 8, 5);
-        ctx.fillStyle = '#cf6551';
-        ctx.fillRect(x + w * 0.46, y + h * 0.42, 3, 4);
-      }
-
-      function drawPixelShelf(x, y, w, h) {
-        ctx.fillStyle = 'rgba(25,18,24,0.28)'; ctx.fillRect(x + 4, y + h - 1, w, 8);
-        ctx.fillStyle = '#422b20'; ctx.fillRect(x, y, w, h);
-        var bookColors = ['#c74e42', '#4674aa', '#4b9153', '#d4a444', '#875caa'];
-        for (var row = 0; row < 2; row++) {
-          ctx.fillStyle = '#b88350'; ctx.fillRect(x + 4, y + 4 + row * (h / 2), w - 8, 3);
-          for (var book = 0; book < 7; book++) {
-            ctx.fillStyle = bookColors[(book + row * 2) % bookColors.length];
-            var bookX = x + 7 + book * ((w - 18) / 7);
-            var bookY = y + 7 + row * (h / 2);
-            ctx.fillRect(bookX, bookY, 7, h / 2 - 8);
-            ctx.fillStyle = 'rgba(255,255,255,0.34)';
-            ctx.fillRect(bookX + 1, bookY + 2, 2, h / 2 - 13);
-            ctx.fillStyle = '#e5c675';
-            ctx.fillRect(bookX + 1, bookY + h / 2 - 11, 4, 2);
-          }
-        }
-      }
-
-      function drawPixelPlant(x, y) {
-        ctx.fillStyle = 'rgba(25,18,24,0.25)'; ctx.fillRect(x - 14, y + 10, 32, 6);
-        ctx.fillStyle = '#b95d45'; ctx.fillRect(x - 10, y, 24, 12);
-        ctx.fillStyle = '#e58a5d'; ctx.fillRect(x - 7, y + 2, 18, 3);
-        ctx.fillStyle = '#347c48';
-        ctx.fillRect(x - 4, y - 12, 12, 12); ctx.fillRect(x - 12, y - 7, 10, 9);
-        ctx.fillRect(x + 6, y - 8, 10, 10); ctx.fillRect(x, y - 19, 7, 10);
-        ctx.fillStyle = '#67ad57'; ctx.fillRect(x - 1, y - 15, 4, 5);
-        ctx.fillStyle = '#91cc65';
-        ctx.fillRect(x - 2, y - 11, 3, 6); ctx.fillRect(x - 10, y - 6, 4, 3);
-        ctx.fillRect(x + 8, y - 7, 4, 3); ctx.fillRect(x + 1, y - 18, 3, 4);
-        ctx.fillStyle = '#f3d28a'; ctx.fillRect(x - 5, y + 3, 3, 2); ctx.fillRect(x + 6, y + 3, 3, 2);
-      }
-
       function drawPixelRoom(r, ts) {
-        var wallH = viewH * 0.20;
-        ctx.fillStyle = r.floor; ctx.fillRect(0, 0, viewW, viewH);
-        var floorStep = r.id === 3 || r.id === 8 ? 40 : 48;
-        for (var ty = wallH; ty < viewH; ty += 32) {
-          var offset = Math.floor((ty - wallH) / 32) % 2 ? floorStep / 2 : 0;
-          for (var tx = -offset; tx < viewW; tx += floorStep) {
-            ctx.fillStyle = 'rgba(255,255,255,0.055)';
-            ctx.fillRect(tx + 2, ty + 2, floorStep - 4, 28);
-            ctx.fillStyle = 'rgba(20,16,28,0.12)';
-            ctx.fillRect(tx, ty + 30, floorStep, 2);
-            ctx.fillStyle = 'rgba(54,34,24,0.12)';
-            ctx.fillRect(tx + 8, ty + 10, 15, 2);
-            ctx.fillRect(tx + 29, ty + 21, 11, 2);
-            ctx.fillStyle = 'rgba(255,255,255,0.07)';
-            ctx.fillRect(tx + 5, ty + 6, 2, 7); ctx.fillRect(tx + 34, ty + 17, 2, 7);
-            ctx.fillStyle = 'rgba(40,28,20,0.1)';
-            ctx.fillRect(tx + 17, ty + 26, 12, 2);
-          }
-        }
-        ctx.fillStyle = r.wall; ctx.fillRect(0, 0, viewW, wallH);
-        ctx.fillStyle = 'rgba(255,255,255,0.09)';
-        for (var panel = 0; panel < viewW; panel += 96) ctx.fillRect(panel + 4, 18, 82, wallH - 30);
-        ctx.fillStyle = '#34251f'; ctx.fillRect(0, wallH - 9, viewW, 13);
-        ctx.fillStyle = '#9b7048'; ctx.fillRect(0, wallH + 4, viewW, 7);
-
-        if (r.id !== 9 && r.id !== 10) {
-          [viewW * 0.17, viewW * 0.83].forEach(function (wx) {
-            ctx.fillStyle = '#543b2a'; ctx.fillRect(wx - 37, 22, 74, 65);
-            ctx.fillStyle = '#82b6c5'; ctx.fillRect(wx - 31, 28, 62, 53);
-            ctx.fillStyle = '#d9d09c'; ctx.fillRect(wx - 3, 28, 6, 53);
-            ctx.fillRect(wx - 31, 52, 62, 5);
-            ctx.fillStyle = '#ffe39a'; ctx.fillRect(wx - 27, 33, 10, 6);
-            ctx.fillStyle = '#d4a66f'; ctx.fillRect(wx - 41, 84, 82, 7);
-            ctx.fillStyle = '#563d32'; ctx.fillRect(wx - 39, 19, 4, 70); ctx.fillRect(wx + 35, 19, 4, 70);
-            ctx.fillStyle = '#719072'; ctx.fillRect(wx - 47, 24, 8, 40); ctx.fillRect(wx + 39, 24, 8, 40);
-            ctx.fillStyle = '#b78a54'; ctx.fillRect(wx - 48, 61, 10, 4); ctx.fillRect(wx + 38, 61, 10, 4);
-          });
-          ctx.fillStyle = '#6b4836'; ctx.fillRect(viewW * 0.5 - 34, 34, 68, 53);
-          ctx.fillStyle = '#d4b77d'; ctx.fillRect(viewW * 0.5 - 29, 39, 58, 43);
-          ctx.fillStyle = '#7da5ae'; ctx.fillRect(viewW * 0.5 - 25, 43, 50, 35);
-          ctx.fillStyle = '#f3d48d'; ctx.fillRect(viewW * 0.5 - 7, 43, 4, 35);
-          ctx.fillRect(viewW * 0.5 - 25, 58, 50, 4);
-        } else if (r.id === 10) {
-          ctx.fillStyle = '#10182f'; ctx.fillRect(viewW * 0.28, 20, viewW * 0.44, 72);
-          for (var star = 0; star < 18; star++) {
-            ctx.fillStyle = star % 3 === 0 ? '#ffe885' : '#fff';
-            ctx.fillRect(viewW * 0.30 + (star * 47) % (viewW * 0.40), 27 + (star * 29) % 56, 3, 3);
-          }
-        }
-
-        var rugX = viewW * 0.29, rugY = viewH * 0.46, rugW = viewW * 0.42, rugH = viewH * 0.25;
-        ctx.fillStyle = '#49362e'; ctx.fillRect(rugX, rugY, rugW, rugH);
-        ctx.fillStyle = r.rug; ctx.fillRect(rugX + 5, rugY + 5, rugW - 10, rugH - 10);
-        ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        ctx.fillRect(rugX + 12, rugY + 12, rugW - 24, 3);
-        ctx.fillRect(rugX + 12, rugY + rugH - 15, rugW - 24, 3);
-        ctx.fillStyle = 'rgba(255,231,171,0.28)';
-        for (var motif = 0; motif < 14; motif++) {
-          var motifX = rugX + 20 + motif * ((rugW - 40) / 14);
-          ctx.fillRect(motifX, rugY + rugH * 0.35, 4, 4);
-          ctx.fillRect(motifX + 4, rugY + rugH * 0.35 + 4, 4, 4);
-          ctx.fillRect(motifX, rugY + rugH * 0.35 + 8, 4, 4);
-          ctx.fillRect(motifX + 4, rugY + rugH * 0.35 + 12, 4, 4);
-        }
-        ctx.fillStyle = '#e1bd77';
-        for (var fringe = 0; fringe < 9; fringe++) {
-          var fringeX = rugX + 12 + fringe * ((rugW - 24) / 9);
-          ctx.fillRect(fringeX, rugY - 3, 3, 4);
-          ctx.fillRect(fringeX, rugY + rugH - 1, 3, 4);
-        }
-
-        var cx = viewW * 0.5, py = viewH * 0.32;
-        if (r.id === 1) {
-          drawPixelFurniture(cx - 152, py, 304, 78, '#b4443e', '#71312f');
-          ctx.fillStyle = '#d56b54'; ctx.fillRect(cx - 137, py + 9, 122, 47); ctx.fillRect(cx + 15, py + 9, 122, 47);
-          ctx.fillStyle = '#efc75d'; ctx.fillRect(cx - 82, py + 14, 42, 30);
-          ctx.fillStyle = '#5684c5'; ctx.fillRect(cx + 39, py + 14, 42, 30);
-          ctx.fillStyle = 'rgba(255,240,214,0.35)';
-          ctx.fillRect(cx - 75, py + 19, 28, 3); ctx.fillRect(cx + 46, py + 19, 28, 3);
-          ctx.fillStyle = '#8d3734'; ctx.fillRect(cx - 7, py + 10, 4, 47); ctx.fillRect(cx - 139, py + 59, 278, 4);
-          drawPixelTable(cx - 63, py + 101, 126, 48, '#a8794b');
-          ctx.fillStyle = '#f3d28a'; ctx.fillRect(cx - 9, py + 109, 18, 8);
-          ctx.fillStyle = '#6b5840'; ctx.fillRect(cx - 6, py + 117, 12, 6);
-        } else if (r.id === 2) {
-          drawPixelFurniture(cx - 120, py - 18, 240, 78, '#746c68', '#403a38');
-          ctx.fillStyle = '#2b2020'; ctx.fillRect(cx - 63, py + 14, 126, 43);
-          ctx.fillStyle = '#d85a2f'; ctx.fillRect(cx - 34, py + 39 + Math.sin(ts / 140) * 3, 68, 18);
-          ctx.fillStyle = '#ffd95d'; ctx.fillRect(cx - 20, py + 42 + Math.sin(ts / 140) * 2, 40, 15);
-          ctx.fillStyle = '#f3d28a'; ctx.fillRect(cx - 90, py - 4, 12, 5); ctx.fillRect(cx + 78, py - 4, 12, 5);
-          ctx.fillStyle = '#b99d81'; ctx.fillRect(cx - 101, py + 5, 202, 4);
-          drawPixelTable(cx - 162, py + 40, 34, 30, '#a7764a');
-          ctx.fillStyle = '#e8c474';
-          for (var candle = 0; candle < 4; candle++) {
-            var candleX = cx - 145 + candle * 27;
-            var candleH = 11 + (candle % 2) * 5;
-            ctx.fillRect(candleX, py + 27 - candleH, 3, candleH);
-            ctx.fillStyle = '#ff9f1c'; ctx.fillRect(candleX, py + 23 - candleH, 3, 4);
-            ctx.fillStyle = '#e8c474';
-          }
-        } else if (r.id === 3) {
-          drawPixelFurniture(viewW * 0.12, py - 26, 70, 138, '#d8e8e8', '#71858a');
-          ctx.fillStyle = '#8db7c1'; ctx.fillRect(viewW * 0.12 + 8, py + 13, 54, 5);
-          drawPixelFurniture(viewW * 0.78, py - 18, 82, 128, '#9a6b43', '#553b2b');
-          ctx.fillStyle = '#37343a'; ctx.fillRect(viewW * 0.78 + 14, py + 18, 54, 46);
-          ctx.fillStyle = '#bd5948'; ctx.fillRect(viewW * 0.78 + 28, py - 11, 24, 20);
-          ctx.fillStyle = '#f3d28a';
-          ctx.fillRect(viewW * 0.78 + 19, py + 28, 5, 5); ctx.fillRect(viewW * 0.78 + 58, py + 28, 5, 5);
-          ctx.fillStyle = '#e7dfce';
-          for (var burner = 0; burner < 4; burner++) {
-            ctx.fillRect(viewW * 0.78 + 20 + (burner % 2) * 25, py + 29 + Math.floor(burner / 2) * 23, 13, 2);
-          }
-          ctx.fillStyle = '#8f5c3d'; ctx.fillRect(viewW * 0.78 + 23, py - 6, 7, 7); ctx.fillRect(viewW * 0.78 + 48, py - 6, 7, 7);
-          drawPixelTable(cx - 86, py + 92, 172, 52, '#e2d7c2');
-          ctx.fillStyle = '#b85b4c';
-          ctx.fillRect(cx - 65, py + 105, 15, 13); ctx.fillRect(cx + 50, py + 105, 15, 13);
-          ctx.fillStyle = '#f2d580'; ctx.fillRect(cx - 60, py + 108, 5, 5); ctx.fillRect(cx + 55, py + 108, 5, 5);
-        } else if (r.id === 4) {
-          drawPixelTable(cx - 128, py + 40, 256, 82, '#95683f');
-          ctx.fillStyle = '#f4e8ce'; ctx.fillRect(cx - 14, py + 63, 28, 32);
-          ctx.fillStyle = '#c64d43'; ctx.fillRect(cx - 96, py + 54, 18, 9); ctx.fillRect(cx + 78, py + 54, 18, 9);
-          ctx.fillStyle = '#7395bb'; ctx.fillRect(cx - 92, py + 70, 10, 10); ctx.fillRect(cx + 82, py + 70, 10, 10);
-          ctx.fillStyle = '#f2d98e'; ctx.fillRect(cx - 4, py + 69, 8, 8);
-          [[cx - 100, py + 17], [cx + 76, py + 17], [cx - 100, py + 132], [cx + 76, py + 132]].forEach(function (seat) {
-            drawPixelFurniture(seat[0], seat[1], 42, 30, '#76513b', '#452f25');
-          });
-        } else if (r.id === 5) {
-          drawPixelBed(cx - 111, py - 22, 222, 142, '#a975c2');
-          drawPixelPlant(viewW * 0.19, py + 108);
-          ctx.fillStyle = '#f3c95a'; ctx.fillRect(viewW * 0.75, py + 80, 27, 27);
-          ctx.fillStyle = '#5684c5'; ctx.fillRect(viewW * 0.78, py + 92, 27, 27);
-          ctx.fillStyle = '#f6e8c7'; ctx.fillRect(cx - 67, py - 12, 42, 19);
-          ctx.fillStyle = '#6f4935'; ctx.fillRect(cx - 60, py - 8, 5, 5); ctx.fillRect(cx - 37, py - 8, 5, 5);
-          ctx.fillStyle = '#b57c4b'; ctx.fillRect(cx - 57, py - 3, 20, 13);
-          ctx.fillStyle = '#f4c1a0'; ctx.fillRect(cx - 53, py + 1, 3, 2); ctx.fillRect(cx - 43, py + 1, 3, 2);
-        } else if (r.id === 6) {
-          drawPixelShelf(viewW * 0.12, py - 27, 92, 142);
-          drawPixelShelf(viewW * 0.79, py - 27, 92, 142);
-          drawPixelTable(cx - 76, py + 48, 152, 58, '#855c3e');
-          ctx.fillStyle = '#d9b45a'; ctx.fillRect(cx - 11, py + 64, 22, 18);
-          ctx.fillStyle = '#f1e5c7'; ctx.fillRect(cx - 34, py + 57, 15, 12);
-          ctx.fillStyle = '#8f5742'; ctx.fillRect(cx - 29, py + 60, 4, 7);
-          ctx.fillStyle = '#b48351'; ctx.fillRect(cx + 30, py + 58, 7, 11);
-        } else if (r.id === 7) {
-          drawPixelFurniture(cx - 137, py + 8, 274, 82, '#252630', '#11151d');
-          ctx.fillStyle = '#f4ead5'; ctx.fillRect(cx - 119, py + 65, 238, 20);
-          for (var key = 0; key < 12; key++) {
-            if (key % 3 !== 1) {
-              ctx.fillStyle = '#24212a'; ctx.fillRect(cx - 108 + key * 19, py + 66, 8, 12);
-              ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(cx - 107 + key * 19, py + 67, 2, 3);
-            }
-          }
-          ctx.fillStyle = '#c89c59'; ctx.fillRect(cx - 28, py + 94, 56, 5);
-        } else if (r.id === 8) {
-          drawPixelFurniture(cx - 130, py + 13, 260, 88, '#f2eee0', '#758f96');
-          ctx.fillStyle = '#84c7d1'; ctx.fillRect(cx - 113, py + 27, 226, 59);
-          ctx.fillStyle = '#4c9ba8'; ctx.fillRect(cx - 99, py + 39, 198, 34);
-          ctx.fillStyle = '#f2eee0'; ctx.fillRect(cx + 75, py + 44, 22, 18);
-          ctx.fillStyle = '#f3d28a'; ctx.fillRect(cx - 54, py + 35, 3, 3); ctx.fillRect(cx + 42, py + 35, 3, 3);
-          ctx.fillStyle = 'rgba(255,255,255,0.3)';
-          for (var ripple = 0; ripple < 5; ripple++) ctx.fillRect(cx - 78 + ripple * 33, py + 62 + (ripple % 2) * 5, 13, 2);
-          drawPixelPlant(viewW * 0.18, py + 111);
-        } else if (r.id === 9) {
-          drawPixelPlant(viewW * 0.22, py + 14); drawPixelPlant(viewW * 0.78, py + 14);
-          drawPixelPlant(cx - 145, py + 121); drawPixelPlant(cx + 131, py + 121);
-          drawPixelTable(cx - 53, py + 62, 106, 42, '#98734a');
-          ctx.fillStyle = '#4f9658'; ctx.fillRect(cx - 12, py + 46, 24, 27);
-          ctx.fillStyle = '#f2cd58'; ctx.fillRect(cx - 6, py + 52, 12, 12);
-          ctx.fillStyle = '#df8d9a'; ctx.fillRect(cx - 17, py + 55, 8, 6); ctx.fillRect(cx + 9, py + 55, 8, 6);
-        } else if (r.id === 10) {
-          drawPixelFurniture(cx - 54, py + 28, 108, 92, '#947440', '#51402d');
-          ctx.fillStyle = '#d8c17b'; ctx.fillRect(cx - 39, py + 39, 78, 25);
-          ctx.fillStyle = '#242737'; ctx.fillRect(cx - 31, py + 44, 62, 14);
-          ctx.fillStyle = '#c69b4f'; ctx.fillRect(cx - 10, py - 10, 20, 43);
-          ctx.fillRect(cx - 32, py - 11, 64, 15);
-          ctx.fillStyle = '#4c3928'; ctx.fillRect(cx - 6, py + 32, 12, 7);
-          ctx.fillStyle = '#e6cf98'; ctx.fillRect(cx - 2, py - 7, 4, 6);
-          ctx.fillStyle = '#80623b'; ctx.fillRect(cx - 35, py + 111, 70, 6);
-        } else if (r.id === 11) {
-          drawPixelTable(cx - 94, py + 42, 188, 120, '#ede2c9');
-          for (var paint = 0; paint < 3; paint++) {
-            ctx.fillStyle = ['#d95b4c', '#4f86e0', '#f5cb42'][paint];
-            ctx.fillRect(cx - 52 + paint * 44, py + 75 + (paint % 2) * 15, 25, 25);
-            ctx.fillStyle = 'rgba(255,255,255,0.32)';
-            ctx.fillRect(cx - 49 + paint * 44, py + 78 + (paint % 2) * 15, 8, 3);
-          }
-          drawPixelFurniture(viewW * 0.17, py + 69, 38, 55, '#5b78a1', '#314c70');
-          ctx.fillStyle = '#6e492f'; ctx.fillRect(cx + 114, py + 69, 8, 70);
-          ctx.fillStyle = '#e8c474'; ctx.fillRect(cx + 111, py + 66, 14, 6);
-        } else if (r.id === 12) {
-          ctx.fillStyle = '#513b2c'; ctx.fillRect(cx - 73, py - 17, 146, 146);
-          ctx.fillStyle = '#d7ae4c'; ctx.fillRect(cx - 62, py - 6, 124, 124);
-          ctx.fillStyle = '#f8e9b6'; ctx.fillRect(cx - 49, py + 7, 98, 98);
-          ctx.fillStyle = '#493624'; ctx.fillRect(cx - 3, py + 17, 6, 43);
-          ctx.fillRect(cx, py + 54, 31, 6);
-          for (var mark = 0; mark < 12; mark++) {
-            var angle = mark * Math.PI / 6;
-            ctx.fillStyle = '#76542e';
-            ctx.fillRect(cx + Math.round(Math.sin(angle) * 38) - 2, py + 56 - Math.round(Math.cos(angle) * 38) - 2, 5, 5);
-          }
-          ctx.fillStyle = '#c75543'; ctx.fillRect(cx - 3, py + 52, 6, 7);
-          ctx.fillStyle = '#425f9c'; ctx.fillRect(cx, py + 56, 27, 4);
-        }
-
-        drawPixelPlant(viewW * 0.12, viewH * 0.53);
-        drawPixelFurniture(viewW * 0.88, viewH * 0.48, 44, 60, '#8a5e3c', '#513a2b');
-        ctx.fillStyle = '#39281e'; ctx.fillRect(viewW * 0.905, viewH * 0.50, 18, 56);
-        ctx.fillStyle = '#d7b45b'; ctx.fillRect(viewW * 0.91, viewH * 0.52, 4, 4);
+        var scene = is50RunsTheme
+          ? { id: r.id, floor: '#707a76', wall: '#405760', rug: '#a4cf2a' }
+          : r;
+        window.GameSceneAssets.drawPixelRoom(ctx, viewW, viewH, scene, ts, is50RunsTheme);
       }
+
 
       // Directional sprites use layered pixel blocks for clear silhouettes and clothes.
       function drawCharacter(c, member, x, y, s, bob, facing, step) {
-        c.save();
-        c.translate(x, y + bob);
-        facing = facing || 'down';
-        var sideFacing = facing === 'left' || facing === 'right';
-        var faceSide = facing === 'left' ? -1 : 1;
-        var h = member.height * s;
-        c.scale(h * 0.76, h);
-
-        c.fillStyle = 'rgba(25,18,24,0.28)'; c.fillRect(-12, 18, 24, 4);
-        var stride = Math.round((step || 0) * 2);
-        c.fillStyle = '#302a32';
-        c.fillRect(-9 - stride, 15, 7, 5); c.fillRect(3 + stride, 15, 7, 5);
-        c.fillStyle = member.pants;
-        c.fillRect(-8 - stride, 7, 6, 9); c.fillRect(2 + stride, 7, 6, 9);
-        c.fillStyle = 'rgba(255,255,255,0.24)';
-        c.fillRect(-7 - stride, 8, 2, 5); c.fillRect(3 + stride, 8, 2, 5);
-        c.fillStyle = '#30251f';
-        c.fillRect(-9 - stride, 18, 7, 2); c.fillRect(3 + stride, 18, 7, 2);
-
-        c.fillStyle = '#392c29'; c.fillRect(sideFacing ? -9 : -11, -9, sideFacing ? 18 : 22, 19);
-        c.fillStyle = member.shirt; c.fillRect(sideFacing ? -7 : -9, -7, sideFacing ? 14 : 18, 15);
-        c.fillStyle = 'rgba(255,255,255,0.28)';
-        c.fillRect(sideFacing ? faceSide * 2 : -6, -5, 3, 9);
-        c.fillStyle = 'rgba(30,22,18,0.2)';
-        c.fillRect(sideFacing ? -faceSide * 4 : 6, -4, 2, 10);
-        c.fillStyle = member.skin;
-        if (sideFacing) {
-          c.fillRect(faceSide * 6 - 2, -4, 4, 9);
-          c.fillRect(faceSide * 6 - 1, 4, 3, 4);
-          c.fillStyle = 'rgba(255,255,255,0.24)';
-          c.fillRect(faceSide * 6 - 1, -2, 2, 3);
-        } else {
-          c.fillRect(-13, -4, 4, 9); c.fillRect(9, -4, 4, 9);
-          c.fillRect(-13, 4, 3, 4); c.fillRect(10, 4, 3, 4);
-          c.fillStyle = 'rgba(255,255,255,0.24)';
-          c.fillRect(-12, -2, 2, 3); c.fillRect(10, -2, 2, 3);
-        }
-        c.fillStyle = '#30251f'; c.fillRect(-4, -7, 8, 2);
-        c.fillStyle = '#e8c474'; c.fillRect(-1, -2, 2, 2); c.fillRect(-1, 3, 2, 2);
-        c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(-8, 6, 16, 2);
-        if (member.outfit && member.outfit.kind === 'dress') {
-          c.fillStyle = member.shirt; c.fillRect(-11, 5, 22, 11);
-          c.fillStyle = 'rgba(255,255,255,0.28)'; c.fillRect(-2, 7, 2, 7);
-          c.fillStyle = 'rgba(40,28,35,0.2)'; c.fillRect(-8, 14, 16, 2);
-        } else if (member.outfit && member.outfit.kind === 'overalls') {
-          c.fillStyle = '#d5bd8d'; c.fillRect(-5, -6, 10, 13);
-          c.fillStyle = '#314f38'; c.fillRect(-6, -6, 2, 12); c.fillRect(4, -6, 2, 12);
-          c.fillStyle = '#f3d28a'; c.fillRect(-4, 2, 2, 2); c.fillRect(2, 2, 2, 2);
-          c.fillStyle = '#a58d61'; c.fillRect(-3, -4, 6, 2);
-        } else if (member.outfit && member.outfit.kind === 'shirt') {
-          c.fillStyle = '#fffaf0'; c.fillRect(-3, -5, 6, 10);
-          c.fillStyle = '#c9bda6'; c.fillRect(-1, -3, 2, 6);
-        }
-
-        c.fillStyle = '#392c29'; c.fillRect(-12, -32, 24, 25);
-        c.fillStyle = member.skin; c.fillRect(-9, -29, 18, 19);
-        c.fillStyle = '#d99d7e'; c.fillRect(-11, -23, 2, 5); c.fillRect(9, -23, 2, 5);
-        c.fillStyle = member.hairColor;
-        c.fillRect(-12, -32, 24, 9); c.fillRect(-12, -26, 4, 12); c.fillRect(8, -26, 4, 12);
-        if (member.hair === 'shoulder' || member.hair === 'bob') {
-          if (sideFacing) {
-            var backHairX = faceSide < 0 ? 8 : -12;
-            c.fillRect(backHairX, -23, 4, member.hair === 'shoulder' ? 18 : 14);
-            c.fillStyle = 'rgba(255,255,255,0.18)';
-            c.fillRect(backHairX + 1, -19, 2, 8);
-          } else {
-            c.fillRect(-13, -21, 4, 15); c.fillRect(9, -21, 4, 15);
-            c.fillStyle = 'rgba(255,255,255,0.18)';
-            c.fillRect(-12, -18, 2, 8); c.fillRect(10, -18, 2, 8);
-          }
-        } else if (member.hair === 'bun') {
-          c.fillStyle = member.hairColor; c.fillRect(3, -37, 8, 7);
-          c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(5, -36, 3, 2);
-        }
-        c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(-8, -30, 5, 2);
-        if (facing === 'left' || facing === 'right') {
-          c.fillStyle = '#30251f';
-          c.fillRect(faceSide * 5 - 1, -20, 3, 4);
-          c.fillStyle = '#fff'; c.fillRect(faceSide * 5, -20, 1, 1);
-          c.fillStyle = member.skin; c.fillRect(faceSide * 8, -16, 3, 3);
-          c.fillStyle = '#c78673'; c.fillRect(faceSide * 5, -12, 3, 1);
-          c.fillStyle = 'rgba(218,116,108,0.45)'; c.fillRect(faceSide * 5, -14, 3, 2);
-        } else if (facing === 'down') {
-          c.fillStyle = '#30251f';
-          c.fillRect(-6, -20, 3, 4); c.fillRect(3, -20, 3, 4);
-          c.fillStyle = '#fff';
-          c.fillRect(-5, -20, 1, 1); c.fillRect(4, -20, 1, 1);
-          c.fillStyle = 'rgba(218,116,108,0.45)';
-          c.fillRect(-9, -14, 3, 2); c.fillRect(6, -14, 3, 2);
-        } else if (facing === 'up') {
-          c.fillStyle = member.hairColor; c.fillRect(-8, -24, 16, 8);
-          c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(-5, -23, 7, 2);
-        }
-        if (member.hair === 'bob') {
-          c.fillStyle = '#e8c474'; c.fillRect(-12, -12, 3, 3); c.fillRect(9, -12, 3, 3);
-        }
-        if (member.beard && facing !== 'up') {
-          c.fillStyle = member.hairColor; c.fillRect(-7, -13, 14, 4);
-          c.fillStyle = '#f1e5dc'; c.fillRect(-3, -10, 6, 1);
-        }
-        c.restore();
+        window.GameCharacterAssets.drawCharacter(c, member, x, y, s, bob, facing, step);
       }
+
 
       function dialogPlayers(speakerName) {
         if (speakerName === 'Alle gemeinsam') return players;
+        var configuredPlayer = players.filter(function (player) { return player.name === speakerName; })[0];
+        if (configuredPlayer) return [configuredPlayer];
         var matchedRoles = DEFAULT_AVATARS.filter(function (avatar) {
           return speakerName === avatar.role || speakerName.indexOf(avatar.role) !== -1;
         });
@@ -1149,12 +827,13 @@
       }
 
       function makeDistinctHeights() {
-        var base = [34, 62, 92, 124];
+        var count = arguments.length ? arguments[0] : 4;
         var out = [];
         var prev = 0;
-        for (var i = 0; i < base.length; i++) {
-          var jitter = Math.floor(Math.random() * 9) - 4;
-          var val = Math.max(prev + 16, base[i] + jitter);
+        for (var i = 0; i < count; i++) {
+          var base = count === 1 ? 75 : 26 + i * (98 / (count - 1));
+          var jitter = Math.floor(Math.random() * 7) - 3;
+          var val = Math.max(prev + 12, Math.round(base + jitter));
           out.push(val);
           prev = val;
         }
@@ -1166,8 +845,14 @@
         var title = document.getElementById('puzTitle');
         var body = document.getElementById('puzBody');
         var fb = document.getElementById('puzFeedback');
+        var assignedPlayer = getPuzzlePlayer(room);
+        var difficultyLevel = assignedPlayer.difficultyLevel;
         fb.textContent = ''; fb.style.color = '#1e3f7a';
-        title.textContent = 'Raum ' + room.id + ': ' + room.name + ' – Zahl ' + room.id;
+        title.textContent = (is50RunsTheme ? '#50runs-Challenge · ' : '') +
+          'Raum ' + room.id + ': ' + room.name + ' – Zahl ' + room.id;
+        document.getElementById('puzAssignment').textContent =
+          'Dieses Rätsel ist für ' + assignedPlayer.name + (is50RunsTheme ? ' · #50runs' : '') + ' · Level ' + difficultyLevel +
+          ' (' + DIFFICULTY_NAMES[difficultyLevel - 1] + ', ' + assignedPlayer.age + ' Jahre)';
         body.innerHTML = '';
 
         function win() {
@@ -1179,7 +864,7 @@
           setTimeout(function () {
             modal.style.display = 'none';
             if (room.id < 12) {
-              showDialogQueue('Mama', [
+              showDialogQueue(assignedPlayer.name, [
                 'Zahl ' + room.id + ' ist geschafft! Rechts ist eine leuchtende Tür aufgegangen.',
                 'Geht mit der Familie zur Tür (oder tippt darauf), um in den nächsten Raum zu wechseln!'
               ]);
@@ -1209,9 +894,10 @@
             { id: 'diamond', bg: '#8a55bd', sym: '♦' },
             { id: 'snow', bg: '#2f8ea8', sym: '❄' }
           ];
-          var pairs = pickRandom(pillowPool, 3);
+          var pairCount = Math.min(pillowPool.length, 1 + difficultyLevel);
+          var pairs = pickRandom(pillowPool, pairCount);
           var deck = shuffleCopy(pairs.concat(pairs));
-          body.innerHTML = '<div class="puz-desc">Deckt die Kissen auf und findet alle <strong>3 gleichen Kissen-Pärchen</strong>!</div><div class="puz-grid" id="pg1"></div>';
+          body.innerHTML = '<div class="puz-desc">Deckt die Kissen auf und findet alle <strong>' + pairCount + ' gleichen Kissen-Pärchen</strong>!</div><div class="puz-grid" id="pg1"></div>';
           var pg1 = body.querySelector('#pg1');
           var flipped = [], matched = 0, locked = false;
           deck.forEach(function (card) {
@@ -1228,7 +914,7 @@
                 if (flipped[0].dataset.pid === flipped[1].dataset.pid) {
                   flipped.forEach(function (b) { b.classList.add('matched'); });
                   flipped = []; matched++;
-                  if (matched === 3) win();
+                  if (matched === pairCount) win();
                 } else {
                   locked = true;
                   wrong('Diese Kissen passen nicht zusammen.');
@@ -1242,15 +928,16 @@
             pg1.appendChild(btn);
           });
         } else if (room.id === 2) {
-          var heights = makeDistinctHeights();
-          var candleCols = pickRandom(['#d95b4c', '#4f86e0', '#e6b235', '#4ea854', '#9b6bd6', '#e07a5f'], 4);
+          var candleCount = 2 + difficultyLevel;
+          var heights = makeDistinctHeights(candleCount);
+          var candleCols = pickRandom(['#d95b4c', '#4f86e0', '#e6b235', '#4ea854', '#9b6bd6', '#e07a5f', '#2f8ea8'], candleCount);
           var descending = Math.random() < 0.5;
           var targetOrder = heights.slice().sort(function (a, b) { return descending ? b - a : a - b; });
           var shuffledCandles = shuffleCopy(heights.map(function (ht, i) {
             return { ht: ht, col: candleCols[i] };
           }));
           var step = 0;
-          body.innerHTML = '<div class="puz-desc">Zündet die <strong>4 Kerzen von ' + (descending ? 'der längsten zur kürzesten' : 'der kürzesten zur längsten') + '</strong> an!</div><div class="puz-grid" id="pg2"></div>';
+          body.innerHTML = '<div class="puz-desc">Zündet die <strong>' + candleCount + ' Kerzen von ' + (descending ? 'der längsten zur kürzesten' : 'der kürzesten zur längsten') + '</strong> an!</div><div class="puz-grid" id="pg2"></div>';
           var pg2 = body.querySelector('#pg2');
           shuffledCandles.forEach(function (cItem, idx) {
             var slot = document.createElement('div');
@@ -1265,8 +952,8 @@
                 playTone(460 + step * 90, 0.14, 'triangle', 0.07);
                 step++;
                 fb.style.color = '#1e3f7a';
-                fb.textContent = step < 4 ? ('Kerze ' + step + ' von 4 leuchtet!') : '';
-                if (step === 4) win();
+                fb.textContent = step < candleCount ? ('Kerze ' + step + ' von ' + candleCount + ' leuchtet!') : '';
+                if (step === candleCount) win();
               } else {
                 wrong('Das war noch nicht die nächste Kerze – achtet auf die Höhe!');
                 step = 0;
@@ -1297,7 +984,8 @@
           ];
           var needMap = {};
           chosenRecipe.need.forEach(function (name) { needMap[name] = true; });
-          var distractors = pickRandom(allIngredients.filter(function (it) { return !needMap[it.n]; }), 6);
+          var distractorCount = 2 + difficultyLevel;
+          var distractors = pickRandom(allIngredients.filter(function (it) { return !needMap[it.n]; }), distractorCount);
           var targetItems = allIngredients.filter(function (it) { return needMap[it.n]; });
           var items = shuffleCopy(targetItems.concat(distractors));
           var picked = new Set();
@@ -1319,18 +1007,24 @@
             pg3.appendChild(b);
           });
         } else if (room.id === 4) {
-          // KORRIGIERTES RÄTSEL 4: Eindeutiges 5-Symbol-Muster, 2 Lücken, Drag & Drop + Tap-Fallback, pointercancel-Cleanup, Leeren-Button
           var sets = [
-            { seq: ['🍪', '⭐', '🕯️', '🍪', '⭐'], ans: ['🕯️', '🍪'] },
-            { seq: ['🌙', '🍪', '⭐', '🌙', '🍪'], ans: ['⭐', '🌙'] },
-            { seq: ['🕯️', '⭐', '🍪', '🕯️', '⭐'], ans: ['🍪', '🕯️'] }
+            ['🍪', '⭐', '🕯️'], ['🌙', '🍪', '⭐'], ['🕯️', '⭐', '🍪']
           ];
-          var pat = sets[Math.floor(Math.random() * sets.length)];
-          var slotVals = [null, null];
+          var cycle = sets[Math.floor(Math.random() * sets.length)];
+          var patternLength = 4 + difficultyLevel;
+          var missingCount = Math.min(3, 1 + Math.floor(difficultyLevel / 2));
+          var pattern = [], answers = [], slotVals = [];
+          for (var symbolIndex = 0; symbolIndex < patternLength; symbolIndex++) {
+            pattern.push(cycle[symbolIndex % cycle.length]);
+          }
+          for (var answerIndex = 0; answerIndex < missingCount; answerIndex++) {
+            answers.push(cycle[(patternLength + answerIndex) % cycle.length]);
+            slotVals.push(null);
+          }
           var selectedSym = null;
 
           body.innerHTML =
-            '<div class="puz-desc">Setzt die <strong>nächsten 2 Symbole</strong> im Muster fort (ziehen oder erst Symbol, dann Lücke antippen; Klick auf eine gefüllte Lücke leert sie):</div>' +
+            '<div class="puz-desc">Setzt die <strong>nächsten ' + missingCount + ' Symbole</strong> im Muster fort (ziehen oder erst Symbol, dann Lücke antippen; Klick auf eine gefüllte Lücke leert sie):</div>' +
             '<div class="puz-grid" id="p4Row"></div>' +
             '<div class="puz-grid" id="p4Pool"></div>' +
             '<div style="text-align:center;margin-top:8px;display:flex;gap:10px;justify-content:center;">' +
@@ -1341,14 +1035,14 @@
           var row = body.querySelector('#p4Row');
           var pool = body.querySelector('#p4Pool');
 
-          pat.seq.forEach(function (s) {
+          pattern.forEach(function (s) {
             var sp = document.createElement('span');
             sp.style.fontSize = '36px';
             sp.textContent = s;
             row.appendChild(sp);
           });
 
-          var slots = [0, 1].map(function (si) {
+          var slots = slotVals.map(function (value, si) {
             var sl = document.createElement('div');
             sl.className = 'drop-slot';
             sl.textContent = '?';
@@ -1368,7 +1062,7 @@
           });
 
           function clearSlots() {
-            slotVals = [null, null];
+            slotVals = slotVals.map(function () { return null; });
             selectedSym = null;
             slots.forEach(function (sl) { sl.textContent = '?'; sl.classList.remove('over'); });
             var all = pool.querySelectorAll('.cookie-btn');
@@ -1446,7 +1140,7 @@
 
           body.querySelector('#p4Clear').onclick = clearSlots;
           body.querySelector('#p4Check').onclick = function () {
-            if (slotVals[0] === pat.ans[0] && slotVals[1] === pat.ans[1]) {
+            if (slotVals.every(function (value, index) { return value === answers[index]; })) {
               win();
             } else {
               wrong('Das Muster stimmt noch nicht – achtet auf die Wiederholung der Symbole!');
@@ -1454,9 +1148,10 @@
           };
         } else if (room.id === 5) {
           var toyPool = ['🧸', '🚀', '⚽', '🚗', '🚂', '🎲', '🪁'];
-          var toys = pickRandom(toyPool, 4);
+          var toyCount = 1 + difficultyLevel;
+          var toys = pickRandom(toyPool, toyCount);
           var chosen = null, done = 0;
-          body.innerHTML = '<div class="puz-desc">Tippt erst ein <strong>Spielzeug</strong> an und dann seinen passenden <strong>Schatten</strong>!</div><div class="puz-grid" id="p5Toys"></div><div class="puz-grid" id="p5Shadows"></div>';
+          body.innerHTML = '<div class="puz-desc">Ordnet alle <strong>' + toyCount + ' Spielzeuge</strong> ihrem passenden Schatten zu!</div><div class="puz-grid" id="p5Toys"></div><div class="puz-grid" id="p5Shadows"></div>';
           var p5T = body.querySelector('#p5Toys'), p5S = body.querySelector('#p5Shadows');
           shuffleCopy(toys).forEach(function (t) {
             var b = document.createElement('button');
@@ -1478,15 +1173,17 @@
               if (chosen === t) {
                 box.classList.add('matched'); playTone(600, 0.1, 'triangle', 0.06);
                 done++;
-                if (done === 4) win();
+                if (done === toyCount) win();
               } else wrong('Dieser Schatten passt zu einem anderen Spielzeug!');
             };
             p5S.appendChild(box);
           });
         } else if (room.id === 6) {
           // KORRIGIERTES RÄTSEL 6: Garantiert gemischte Startreihenfolge, Zurück-Button, automatischer Reset nach Fehlversuch
-          var words = ['STERN', 'KERZE', 'FEIER', 'GLANZ'];
-          var word = words[Math.floor(Math.random() * words.length)];
+          var words = ['JAHR', 'FEST', 'STERN', 'KERZE', 'FEIER', 'GLANZ', 'SILVESTER', 'JAHRESZEIT', 'JAHRESWECHSEL'];
+          var maxWordLength = difficultyLevel === 5 ? 14 : 4 + difficultyLevel * 2;
+          var availableWords = words.filter(function (candidate) { return candidate.length <= maxWordLength; });
+          var word = availableWords[Math.floor(Math.random() * availableWords.length)];
           var letters = shuffleCopy(word.split(''));
           if (letters.join('') === word) letters = letters.slice(1).concat(letters[0]);
 
@@ -1561,9 +1258,10 @@
             { l: 'C', f: 523.25 }, { l: 'D', f: 587.33 }, { l: 'E', f: 659.25 }, { l: 'G', f: 783.99 }
           ];
           var seq = [];
-          for (var m = 0; m < 4; m++) seq.push(Math.floor(Math.random() * 4));
+          var noteCount = 2 + difficultyLevel;
+          for (var m = 0; m < noteCount; m++) seq.push(Math.floor(Math.random() * 4));
           var input = [], playing = false;
-          body.innerHTML = '<div class="puz-desc">Hört euch die <strong>4-Ton-Melodie</strong> an und spielt sie genau nach!</div>' +
+          body.innerHTML = '<div class="puz-desc">Hört euch die <strong>' + noteCount + '-Ton-Melodie</strong> an und spielt sie genau nach!</div>' +
             '<div style="text-align:center;"><button class="puz-btn" id="p7Play" type="button">🎵 Melodie abspielen</button></div>' +
             '<div class="piano-wrap" id="p7Keys"></div>';
           var wrap = body.querySelector('#p7Keys');
@@ -1598,11 +1296,11 @@
           setTimeout(playMelody, 350);
         } else if (room.id === 8) {
           var asc = Math.random() < 0.5;
-          var sizes = makeDistinctHeights().map(function (h) { return Math.round(h * 0.96); });
-          var bubbleSizes = [sizes[0], sizes[1], sizes[2], sizes[3], sizes[3] + 18];
+          var bubbleCount = 2 + difficultyLevel;
+          var bubbleSizes = makeDistinctHeights(bubbleCount).map(function (h) { return Math.round(h * 0.96); });
           var targetOrder = bubbleSizes.slice().sort(function (a, b) { return asc ? a - b : b - a; });
           var nextIdx = 0;
-          body.innerHTML = '<div class="puz-desc">Zerplatzt alle <strong>5 Seifenblasen ' + (asc ? 'von der kleinsten zur größten' : 'von der größten zur kleinsten') + '</strong>!</div><div class="bubble-area" id="p8Area"></div>';
+          body.innerHTML = '<div class="puz-desc">Zerplatzt alle <strong>' + bubbleCount + ' Seifenblasen ' + (asc ? 'von der kleinsten zur größten' : 'von der größten zur kleinsten') + '</strong>!</div><div class="bubble-area" id="p8Area"></div>';
           var area = body.querySelector('#p8Area');
           shuffleCopy(bubbleSizes).forEach(function (sz) {
             var b = document.createElement('div');
@@ -1613,7 +1311,7 @@
               if (sz === targetOrder[nextIdx]) {
                 b.classList.add('popped'); playTone(520 + nextIdx * 80, 0.12, 'sine', 0.07);
                 nextIdx++;
-                if (nextIdx === 5) win();
+                if (nextIdx === bubbleCount) win();
               } else {
                 wrong('Das war noch nicht die richtige Größe!');
               }
@@ -1622,9 +1320,10 @@
           });
         } else if (room.id === 9) {
           var botPool = ['🌻', '🌷', '🍀', '🌵', '🌹', '🌸', '🪻'];
-          var bots = pickRandom(botPool, 4);
+          var pairCount = 1 + difficultyLevel;
+          var bots = pickRandom(botPool, pairCount);
           var bDeck = shuffleCopy(bots.concat(bots));
-          body.innerHTML = '<div class="puz-desc">Findet alle <strong>4 Pflanzen-Pärchen</strong> im Wintergarten!</div><div class="puz-grid" id="pg9"></div>';
+          body.innerHTML = '<div class="puz-desc">Findet alle <strong>' + pairCount + ' Pflanzen-Pärchen</strong> im Wintergarten!</div><div class="puz-grid" id="pg9"></div>';
           var pg9 = body.querySelector('#pg9');
           var bFlip = [], bDone = 0, bLock = false;
           bDeck.forEach(function (sym) {
@@ -1636,7 +1335,7 @@
               if (bFlip.length === 2) {
                 if (bFlip[0].dataset.s === bFlip[1].dataset.s) {
                   bFlip.forEach(function (x) { x.classList.add('correct'); }); bFlip = []; bDone++;
-                  if (bDone === 4) win();
+                  if (bDone === pairCount) win();
                 } else {
                   bLock = true;
                   setTimeout(function () {
@@ -1648,7 +1347,7 @@
             pg9.appendChild(b);
           });
         } else if (room.id === 10) {
-          var count = 6 + Math.floor(Math.random() * 5);
+          var count = Math.min(10, 2 + difficultyLevel * 2);
           var marked = new Set();
           body.innerHTML = '<div class="puz-desc">Streiche oder tippe über jeden Stern am Nachthimmel, um ihn zu zählen. Wie viele Sterne leuchten?</div>' +
             '<div id="starSky"></div>' +
@@ -1703,11 +1402,12 @@
             { a: '#4f86e0', b: '#d95b4c', ans: 'Lila', col: '#8a55bd' },
             { a: '#d95b4c', b: '#ffffff', ans: 'Rosa', col: '#f28bb2' }
           ];
-          var mixes = pickRandom(allMixes, 2);
+          var mixCount = 1 + Math.floor((difficultyLevel + 1) / 2);
+          var mixes = pickRandom(allMixes, mixCount);
           var mi = 0;
           function renderMix() {
             var m = mixes[mi];
-            body.innerHTML = '<div class="puz-desc">Farbmisch-Labor (' + (mi + 1) + '/2): Welche Farbe entsteht?</div>' +
+            body.innerHTML = '<div class="puz-desc">Farbmisch-Labor (' + (mi + 1) + '/' + mixCount + '): Welche Farbe entsteht?</div>' +
               '<div class="puz-grid" style="align-items:center;">' +
               '<span class="swatch" style="background:' + m.a + ';"></span><span style="font-size:28px;font-weight:900;">+</span>' +
               '<span class="swatch" style="background:' + m.b + ';"></span><span style="font-size:28px;font-weight:900;">=</span>' +
@@ -1734,7 +1434,9 @@
           }
           renderMix();
         } else if (room.id === 12) {
-          var modeIdx = Math.floor(Math.random() * 3);
+          var modeIdx = difficultyLevel === 1
+            ? 0
+            : (difficultyLevel < 4 ? Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2));
           var clockSequence, promptHtml;
           if (modeIdx === 0) {
             clockSequence = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -1783,7 +1485,9 @@
         var r = ROOMS[state.roomIdx];
         document.getElementById('roomLabel').textContent = r.id + '. ' + r.name;
         document.getElementById('clockCount').textContent = '✨ ' + state.solved.size + ' / 12 Zahlen';
-        document.getElementById('runSeedLabel').textContent = '🎲 Runde #' + state.runSeed;
+        document.getElementById('runSeedLabel').textContent = is50RunsTheme
+          ? '🏃 #50runs · Level 5'
+          : '🎲 Runde #' + state.runSeed;
       }
 
       function enterRoom(idx) {
@@ -1792,7 +1496,10 @@
         state.targetX = 0.24; state.targetY = 0.68;
         updateHud();
         var r = ROOMS[idx];
-        if (!state.solved.has(r.id)) showDialogQueue(r.who, [r.intro]);
+        if (!state.solved.has(r.id)) {
+          var assignedPlayer = getPuzzlePlayer(r);
+          showDialogQueue(assignedPlayer.name, [assignedPlayer.name + ' ist mit dem Rätsel an der Reihe. ' + r.intro]);
+        }
       }
 
       function spawnFireworks() {
@@ -1814,16 +1521,22 @@
         var pulse = 1 + Math.sin(ts / 220) * 0.08;
 
         ctx.save(); ctx.translate(x, y);
-        fillStrokeRR(ctx, -26, -42, 52, 84, 8, '#3b2416', 3);
-        fillStrokeRR(ctx, -20, -36, 40, 72, 6, isLast ? '#ffd978' : '#7ec850', 2.5);
         ctx.save(); ctx.scale(pulse, pulse);
-        ctx.fillStyle = '#1e1612';
-        ctx.beginPath(); ctx.moveTo(-8, -14); ctx.lineTo(12, 0); ctx.lineTo(-8, 14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#1e1612'; ctx.strokeStyle = '#1e1612'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-16, -5); ctx.lineTo(2, -5); ctx.lineTo(2, -14);
+        ctx.lineTo(17, 0); ctx.lineTo(2, 14); ctx.lineTo(2, 5); ctx.lineTo(-16, 5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffd978';
+        ctx.beginPath();
+        ctx.moveTo(-15, -3); ctx.lineTo(4, -3); ctx.lineTo(4, -9);
+        ctx.lineTo(14, 0); ctx.lineTo(4, 9); ctx.lineTo(4, 3); ctx.lineTo(-15, 3);
+        ctx.closePath(); ctx.fill();
         ctx.restore();
         ctx.fillStyle = '#fff7e6'; ctx.strokeStyle = '#1e1612'; ctx.lineWidth = 3;
-        ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        var label = isLast ? '✨ Finale!' : 'Tür ▶';
-        ctx.strokeText(label, 0, -48); ctx.fillText(label, 0, -48);
+        ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        var label = isLast ? 'Finale!' : 'Tür';
+        ctx.strokeText(label, 0, -25); ctx.fillText(label, 0, -25);
         ctx.restore();
       }
 
@@ -1899,10 +1612,7 @@
           var offsetX = (col - (inRow - 1) / 2) * 35;
           var offsetY = (row - (rows - 1) / 2) * 56;
           var bob = moved ? Math.abs(Math.sin(state.walkTime + i)) * -6 : Math.sin(ts / 500 + i) * -1.5;
-          var sideFacing = state.facing === 'left' || state.facing === 'right';
-          var charX = baseX + (sideFacing ? offsetY : offsetX) * sc;
-          var charY = baseY + (sideFacing ? offsetX : offsetY) * sc;
-          drawCharacter(ctx, m, charX, charY, sc, bob, state.facing, moved ? Math.sin(state.walkTime + i) : 0);
+          drawCharacter(ctx, m, baseX + offsetX * sc, baseY + offsetY * sc, sc, bob, state.facing, moved ? Math.sin(state.walkTime + i) : 0);
         });
 
         if (state.cursorX > 0 && state.cursorY > 0) {
@@ -1941,7 +1651,12 @@
             type: card.querySelector('[data-player-type]').value,
             age: card.querySelector('[data-player-age]').value,
             gender: card.querySelector('[data-player-gender]').value,
-            outfit: card.querySelector('[data-player-outfit]').value
+            outfit: card.querySelector('[data-player-outfit]').value,
+            hair: card.querySelector('[data-player-hair]').value,
+            hairLength: card.querySelector('[data-player-hair-length]').value,
+            hairColor: card.querySelector('[data-player-hair-color]').value,
+            beard: card.querySelector('[data-player-beard]').value,
+            glasses: card.querySelector('[data-player-glasses]').value
           };
         });
         fields.innerHTML = '';
@@ -1951,8 +1666,25 @@
           card.innerHTML =
             '<label>Name<input type="text" maxlength="24" autocomplete="off" data-player-name placeholder="Name für Spieler ' + (i + 1) + '"></label>' +
             '<label>Figur<select data-player-type><option value="adult">Erwachsen</option><option value="child">Kind</option></select></label>' +
-            '<label>Alter<input type="number" min="0" max="100" step="1" data-player-age value="30"></label>' +
+            '<label>Alter<input type="number" min="0" max="100" step="1" data-player-age value="30"><span class="difficulty-hint" data-difficulty></span></label>' +
             '<label>Geschlecht<select data-player-gender><option value="neutral">Keine Angabe</option><option value="weiblich">Weiblich</option><option value="männlich">Männlich</option></select></label>' +
+            '<label>Frisur<select data-player-hair>' +
+              HAIRSTYLES.map(function (hair) {
+                return '<option value="' + hair.value + '">' + hair.name + '</option>';
+              }).join('') +
+            '</select></label>' +
+            '<label>Haarlänge<select data-player-hair-length>' +
+              HAIR_LENGTHS.map(function (length) {
+                return '<option value="' + length.value + '">' + length.name + '</option>';
+              }).join('') +
+            '</select></label>' +
+            '<label>Haarfarbe<select data-player-hair-color>' +
+              HAIR_COLORS.map(function (color) {
+                return '<option value="' + color.value + '">' + color.name + '</option>';
+              }).join('') +
+            '</select></label>' +
+            '<label>Bart<select data-player-beard><option value="auto">Passend zum Geschlecht</option><option value="no">Kein Bart</option><option value="yes">Mit Bart</option></select></label>' +
+            '<label>Brille<select data-player-glasses><option value="no">Keine Brille</option><option value="yes">Mit Brille</option></select></label>' +
             '<label>Outfit<select data-player-outfit>' +
               OUTFITS.map(function (outfit, outfitIdx) {
                 return '<option value="' + outfitIdx + '">' + outfit.name + '</option>';
@@ -1965,20 +1697,93 @@
             card.querySelector('[data-player-age]').value = previous[i].age;
             card.querySelector('[data-player-gender]').value = previous[i].gender;
             card.querySelector('[data-player-outfit]').value = previous[i].outfit;
+            card.querySelector('[data-player-hair]').value = previous[i].hair;
+            card.querySelector('[data-player-hair-length]').value = previous[i].hairLength;
+            card.querySelector('[data-player-hair-color]').value = previous[i].hairColor;
+            card.querySelector('[data-player-beard]').value = previous[i].beard;
+            card.querySelector('[data-player-glasses]').value = previous[i].glasses;
           } else {
             var defaultType = i >= 2 ? 'child' : 'adult';
             card.querySelector('[data-player-type]').value = defaultType;
             card.querySelector('[data-player-age]').value = defaultType === 'child' ? (i === 2 ? '10' : '6') : (i === 0 ? '35' : '33');
             card.querySelector('[data-player-outfit]').value = String(i % OUTFITS.length);
           }
+          (function (playerCard) {
+            playerCard.querySelector('[data-player-age]').addEventListener('input', function () {
+              updateDifficultyHint(playerCard);
+            });
+          })(card);
+          updateDifficultyHint(card);
         }
         document.getElementById('setupError').textContent = '';
+        setupStep = -1;
+        updateSetupStep();
+      }
+
+      function updateDifficultyHint(card) {
+        var ageInput = card.querySelector('[data-player-age]');
+        var hint = card.querySelector('[data-difficulty]');
+        var age = Number(ageInput.value);
+        if (!ageInput.value || !Number.isInteger(age) || age < 0 || age > 100) {
+          hint.textContent = 'Schwierigkeit folgt dem Alter.';
+          return;
+        }
+        var level = getDifficultyLevel(age);
+        hint.textContent = 'Rätsel-Level ' + level + ' von 5: ' + DIFFICULTY_NAMES[level - 1];
+      }
+
+      function updateSetupStep() {
+        var count = Number(document.getElementById('playerCount').value);
+        var cards = document.querySelectorAll('.player-card');
+        var isCountStep = setupStep < 0;
+        document.getElementById('playerCountStep').style.display = isCountStep ? 'flex' : 'none';
+        document.getElementById('playerFields').style.display = isCountStep ? 'none' : 'block';
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].style.display = !isCountStep && i === setupStep ? 'grid' : 'none';
+        }
+        document.getElementById('setupStepLabel').textContent = isCountStep
+          ? 'Schritt 1: Wählt zuerst die Spielerzahl.'
+          : 'Schritt ' + (setupStep + 2) + ' von ' + (count + 1) + ': Spieler ' + (setupStep + 1) + ' von ' + count;
+        document.getElementById('setupBack').style.display = isCountStep ? 'none' : 'inline-block';
+        document.getElementById('startBtn').textContent = isCountStep
+          ? 'Weiter'
+          : (setupStep === count - 1 ? 'Spiel starten ✨' : 'Weiter');
+      }
+
+      function validatePlayerCard(card) {
+        var name = card.querySelector('[data-player-name]').value.trim();
+        var isChild = card.querySelector('[data-player-type]').value === 'child';
+        var ageInput = card.querySelector('[data-player-age]');
+        var ageValue = ageInput.value.trim();
+        var age = Number(ageValue);
+        if (!name) {
+          document.getElementById('setupError').textContent = 'Bitte tragt für diese Figur einen Namen ein.';
+          card.querySelector('[data-player-name]').focus();
+          return false;
+        }
+        if (!ageValue || !Number.isInteger(age) || age < 0 || age > 100 || (isChild && age >= 18) || (!isChild && age < 18)) {
+          document.getElementById('setupError').textContent = 'Bitte prüft die Angaben: Kinder sind 0–17, Erwachsene 18–100 Jahre alt.';
+          ageInput.focus();
+          return false;
+        }
+        return true;
       }
 
       function startGame(e) {
         if (e) e.preventDefault();
         if (state.started) return;
         var cards = document.querySelectorAll('.player-card');
+        if (setupStep < 0) {
+          setupStep = 0;
+          updateSetupStep();
+          return;
+        }
+        if (!validatePlayerCard(cards[setupStep])) return;
+        if (setupStep < cards.length - 1) {
+          setupStep++;
+          updateSetupStep();
+          return;
+        }
         var hairColors = ['#56352f', '#49312c', '#8a4d3b', '#98583c', '#69483d', '#79523f'];
         var skinColors = ['#efc2a5', '#e6b594', '#f2c5a4', '#d69b79', '#eab993', '#c98769'];
         var configuredPlayers = [];
@@ -1990,49 +1795,86 @@
           var age = Number(ageValue);
           var gender = card.querySelector('[data-player-gender]').value;
           var outfit = OUTFITS[Number(card.querySelector('[data-player-outfit]').value)];
-          if (!name) {
-            document.getElementById('setupError').textContent = 'Bitte tragt für jede Figur einen Namen ein.';
-            card.querySelector('[data-player-name]').focus();
-            return;
-          }
-          if (!ageValue || !Number.isInteger(age) || age < 0 || age > 100 || (isChild && age >= 18) || (!isChild && age < 18)) {
-            document.getElementById('setupError').textContent = 'Bitte prüft die Angaben: Kinder sind 0–17, Erwachsene 18–100 Jahre alt.';
-            card.querySelector('[data-player-age]').focus();
-            return;
-          }
+          var selectedHair = card.querySelector('[data-player-hair]').value;
+          var selectedHairLength = card.querySelector('[data-player-hair-length]').value;
+          var selectedHairColor = card.querySelector('[data-player-hair-color]').value;
+          var beardChoice = card.querySelector('[data-player-beard]').value;
+          var glasses = card.querySelector('[data-player-glasses]').value === 'yes';
+          var hair = selectedHair === 'auto'
+            ? (gender === 'weiblich' ? 'shoulder' : (gender === 'männlich' ? 'short' : 'neutral'))
+            : selectedHair;
+          var hairLength = selectedHairLength === 'auto'
+            ? (hair === 'shoulder' || hair === 'bob' || hair === 'bun' ? 'medium' : 'short')
+            : selectedHairLength;
           configuredPlayers.push({
             id: 'player-' + (i + 1),
             name: name,
             role: '',
+            gender: gender,
             shirt: outfit.shirt,
             pants: outfit.pants,
-            outfit: outfit,
             age: age,
             isChild: isChild,
+            difficultyLevel: getDifficultyLevel(age),
             height: isChild ? 0.42 + (age / 17) * 0.52 : 0.94 + (Math.min(age, 58) - 18) / 40 * 0.12,
-            hair: gender === 'weiblich' ? 'shoulder' : (gender === 'männlich' ? 'short' : 'neutral'),
-            beard: false,
-            hairColor: hairColors[i % hairColors.length],
+            hair: hair,
+            hairLength: hairLength,
+            beard: beardChoice === 'yes' || (beardChoice === 'auto' && gender === 'männlich' && !isChild),
+            glasses: glasses,
+            outfit: {
+              name: outfit.name,
+              shirt: outfit.shirt,
+              pants: outfit.pants,
+              kind: gender === 'weiblich' && isChild ? 'skirt' : outfit.kind
+            },
+            hairColor: selectedHairColor === 'auto' ? hairColors[i % hairColors.length] : selectedHairColor,
             skin: skinColors[i % skinColors.length],
             style: 'adult'
           });
         }
+        is50RunsTheme = configuredPlayers.length === 1 &&
+          configuredPlayers[0].name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === 'rene';
+        if (is50RunsTheme) {
+          configuredPlayers[0].isRunner = true;
+          configuredPlayers[0].difficultyLevel = 5;
+          configuredPlayers[0].shirt = '#a4cf2a';
+          configuredPlayers[0].pants = '#075878';
+          var runnerOutfitKind = configuredPlayers[0].outfit.kind === 'skirt' ? 'skirt' : 'running';
+          configuredPlayers[0].outfit = {
+            name: '50runs-Laufset',
+            shirt: '#a4cf2a',
+            pants: '#075878',
+            kind: runnerOutfitKind
+          };
+        }
         players = configuredPlayers;
+        appEl.classList.toggle('theme-50runs', is50RunsTheme);
         var ov = document.getElementById('startOverlay');
         if (ov) { ov.style.display = 'none'; ov.style.pointerEvents = 'none'; }
         state.started = true;
         state.runSeed = 1 + Math.floor(Math.random() * 999);
         try { initAudio(); } catch (e) {}
         updateHud();
-        showDialogQueue(players[0].name, [
+        var openingLines = is50RunsTheme
+          ? [
+            'Überraschung! Das #50runs-Easteregg ist aktiv: René läuft die Villa auf Level 5.',
+            'Die Challenge erinnert an Bewegung, Motivation und gemeinsam Gutes tun. Dieses Spiel speichert keine echten Laufeinheiten.',
+            'Mach dich bereit für die schwierigsten Rätsel und das 50runs-Lauf-Thema!'
+          ]
+          : [
           'Hallo ihr Lieben! Bald beginnt das neue Jahr, aber unserer großen Silvester-Uhr fehlen alle 12 Glitzer-Zahlen!',
           'In jedem Raum unserer Villa wartet jetzt ein eigenes, abwechslungsreiches Rätsel auf uns.',
           'Nach jedem gelösten Rätsel öffnet sich rechts eine Tür in den nächsten Raum. Los geht es im Wohnzimmer!'
-        ]);
+          ];
+        showDialogQueue(players[0].name, openingLines);
       }
       window.startGame = startGame;
 
       document.getElementById('playerCount').addEventListener('change', renderPlayerFields);
+      document.getElementById('setupBack').addEventListener('click', function () {
+        setupStep = setupStep <= 0 ? -1 : setupStep - 1;
+        updateSetupStep();
+      });
       document.getElementById('playerSetup').addEventListener('submit', startGame);
       renderPlayerFields();
       document.getElementById('btnNext').addEventListener('click', advanceDialog);
