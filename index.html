@@ -159,7 +159,7 @@
       font-size: clamp(11px, 1.2vw, 14px); cursor: pointer;
     }
     .dlg-btn.next { background: #2d8a4e; border-color: #93e6ae; }
-    #dialogBox.story-opening { animation: story-dialog 800ms ease-out both; }
+    #dialogBox.story-opening { animation: story-dialog 3.2s ease-out both; }
     #sceneTransition {
       position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 8px; padding: 24px;
@@ -168,19 +168,19 @@
     }
     #sceneTransition strong { color: var(--gold); font-size: clamp(24px, 5vw, 52px); text-shadow: 0 4px 0 #684412; }
     #sceneTransition span { font-size: clamp(15px, 2.3vw, 24px); font-weight: 800; }
-    #sceneTransition.story-opening { visibility: visible; animation: story-opening 1.6s ease-in-out both; }
-    #sceneTransition.room-changing { visibility: visible; animation: room-changing 1s ease-in-out both; }
-    #sceneTransition.finale { visibility: visible; background: radial-gradient(circle, rgba(82, 55, 11, 0.72), rgba(18, 15, 30, 0.84)); animation: finale-announce 2.4s ease-out both; }
+    #sceneTransition.story-opening { visibility: visible; animation: story-opening 3.2s ease-in-out both; }
+    #sceneTransition.room-changing { visibility: visible; animation: room-changing 3.2s ease-in-out both; }
+    #sceneTransition.finale { visibility: visible; background: radial-gradient(circle, rgba(82, 55, 11, 0.72), rgba(18, 15, 30, 0.84)); animation: finale-announce 4.5s ease-out both; }
     #rewardToast {
-      position: absolute; z-index: 35; top: 76px; left: 50%;
+      position: absolute; z-index: 70; top: 76px; left: 50%;
       max-width: calc(100% - 24px); padding: 10px 18px; border: 3px solid #fff0a8;
       border-radius: 18px; background: rgba(36, 91, 59, 0.96); color: #fff;
       font-size: clamp(15px, 2vw, 22px); font-weight: 900; text-align: center;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48); opacity: 0; visibility: hidden;
       transform: translate(-50%, -12px); pointer-events: none;
     }
-    #rewardToast.is-active { visibility: visible; animation: reward-pop 1.8s ease-out both; }
-    #clockCount.reward-pulse { animation: reward-pulse 700ms ease-in-out 2; }
+    #rewardToast.is-active { visibility: visible; animation: reward-pop 3.2s ease-out both; }
+    #clockCount.reward-pulse { animation: reward-pulse 3.2s ease-in-out; }
     @keyframes story-opening {
       0% { opacity: 0; transform: scale(1.08); }
       22% { opacity: 1; transform: scale(1); }
@@ -216,9 +216,10 @@
     @media (prefers-reduced-motion: reduce) {
       #dialogBox.story-opening, #sceneTransition.story-opening, #sceneTransition.room-changing,
       #sceneTransition.finale, #rewardToast.is-active, #clockCount.reward-pulse {
-        animation-duration: 1ms !important;
-        animation-iteration-count: 1 !important;
+        animation: none !important;
       }
+      #sceneTransition.story-opening, #sceneTransition.room-changing, #sceneTransition.finale { opacity: 1; }
+      #rewardToast.is-active { opacity: 1; transform: translate(-50%, 0); }
     }
 
     /* Touch D-Pad */
@@ -686,8 +687,7 @@
         overlay.setAttribute('aria-hidden', 'false');
         void overlay.offsetWidth;
         overlay.classList.add(animation);
-        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var duration = reducedMotion ? 1 : (animation === 'finale' ? 2400 : (animation === 'story-opening' ? 1600 : 1000));
+        var duration = animation === 'finale' ? 4600 : 3300;
         sceneTransitionTimer = setTimeout(function () {
           overlay.classList.remove(animation);
           overlay.setAttribute('aria-hidden', 'true');
@@ -710,7 +710,7 @@
           toast.classList.remove('is-active');
           counter.classList.remove('reward-pulse');
           rewardAnimationTimer = null;
-        }, window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1800);
+        }, 3300);
       }
 
       // ==================== 12 VILLA ROOMS & FAMILY ====================
@@ -2205,13 +2205,13 @@
           state.fireworks.forEach(function (fw) {
             fw.t += dt;
             for (var k = 0; k < 12; k++) {
-              var ang = (k / 12) * Math.PI * 2, rad = fw.t * 95;
-              ctx.fillStyle = fw.col; ctx.globalAlpha = Math.max(0, 1 - fw.t * 0.65);
+              var ang = (k / 12) * Math.PI * 2, rad = fw.t * 50;
+              ctx.fillStyle = fw.col; ctx.globalAlpha = Math.max(0, 1 - fw.t / 3.2);
               ctx.beginPath(); ctx.arc(fw.x + Math.cos(ang) * rad, fw.y + Math.sin(ang) * rad, 4, 0, Math.PI * 2); ctx.fill();
             }
             ctx.globalAlpha = 1;
           });
-          state.fireworks = state.fireworks.filter(function (f) { return f.t < 1.6; });
+          state.fireworks = state.fireworks.filter(function (f) { return f.t < 3.2; });
         }
       }
 
@@ -2443,7 +2443,7 @@
         dialogBox.classList.remove('story-opening');
         void dialogBox.offsetWidth;
         dialogBox.classList.add('story-opening');
-        setTimeout(function () { dialogBox.classList.remove('story-opening'); }, 850);
+        setTimeout(function () { dialogBox.classList.remove('story-opening'); }, 3300);
         var openingLines = is50RunsTheme
           ? [
             'Überraschung! Das #50runs-Easteregg ist aktiv: ' + players[0].name + ' sammelt in zehn Räumen jeweils 5 Runs.',
