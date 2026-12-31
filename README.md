@@ -17,6 +17,3 @@ Die Spielerauswahl fragt zuerst die Spielerzahl und anschließend die Eigenschaf
 
 Im Rätsel-Fenster lässt sich die Schwierigkeit mit „−“ und „+“ für jedes Rätsel einzeln anpassen. Ein Wechsel erzeugt die Aufgabe auf der neuen Stufe neu; die gewählte Stufe bleibt für diesen Raum bis zum Spielneustart erhalten.
 
-Als Easteregg aktiviert ein Einzelspieler mit dem Namen „René“ das #50runs-Lauf-Thema mit einer Läuferfigur und zehn laufbezogenen Rätseln auf Level 10. Jeder der zehn Räume bringt 5 Runs; zusammen ergeben sie 50 Runs. Die Räume enthalten unter anderem eine Laufschuh-Skulptur, ein Laufband, einen Verpflegungstisch und einen Pokal mit 50-Runs-Emblem. Das Thema ist inspiriert von [50runs.com](https://50runs.com/); das Spiel speichert keine echten Laufeinheiten.
-
-Als weiteres Einzelspieler-Easteregg aktiviert der Name „Peter“ die Roboter-Villa. Peter spielt dabei als humanoider Roboter; in allen zwölf Räumen stehen humanoide Roboter, Quadrupeds, Staubsauger- und mobile Roboter. Die Rätsel werden als Robotik-Stationen mit Energiekristallen präsentiert.
