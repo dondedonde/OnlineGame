@@ -983,6 +983,9 @@
       function drawCharacter(c, member, x, y, s, bob, facing, step) {
         c.save();
         c.translate(x, y + bob);
+        facing = facing || 'down';
+        var sideFacing = facing === 'left' || facing === 'right';
+        var faceSide = facing === 'left' ? -1 : 1;
         var h = member.height * s;
         c.scale(h * 0.76, h);
 
@@ -997,13 +1000,24 @@
         c.fillStyle = '#30251f';
         c.fillRect(-9 - stride, 18, 7, 2); c.fillRect(3 + stride, 18, 7, 2);
 
-        c.fillStyle = '#392c29'; c.fillRect(-11, -9, 22, 19);
-        c.fillStyle = member.shirt; c.fillRect(-9, -7, 18, 15);
-        c.fillStyle = 'rgba(255,255,255,0.28)'; c.fillRect(-6, -5, 3, 9);
-        c.fillStyle = 'rgba(30,22,18,0.2)'; c.fillRect(6, -4, 2, 10);
-        c.fillStyle = member.skin; c.fillRect(-13, -4, 4, 9); c.fillRect(9, -4, 4, 9);
-        c.fillRect(-13, 4, 3, 4); c.fillRect(10, 4, 3, 4);
-        c.fillStyle = 'rgba(255,255,255,0.24)'; c.fillRect(-12, -2, 2, 3); c.fillRect(10, -2, 2, 3);
+        c.fillStyle = '#392c29'; c.fillRect(sideFacing ? -9 : -11, -9, sideFacing ? 18 : 22, 19);
+        c.fillStyle = member.shirt; c.fillRect(sideFacing ? -7 : -9, -7, sideFacing ? 14 : 18, 15);
+        c.fillStyle = 'rgba(255,255,255,0.28)';
+        c.fillRect(sideFacing ? faceSide * 2 : -6, -5, 3, 9);
+        c.fillStyle = 'rgba(30,22,18,0.2)';
+        c.fillRect(sideFacing ? -faceSide * 4 : 6, -4, 2, 10);
+        c.fillStyle = member.skin;
+        if (sideFacing) {
+          c.fillRect(faceSide * 6 - 2, -4, 4, 9);
+          c.fillRect(faceSide * 6 - 1, 4, 3, 4);
+          c.fillStyle = 'rgba(255,255,255,0.24)';
+          c.fillRect(faceSide * 6 - 1, -2, 2, 3);
+        } else {
+          c.fillRect(-13, -4, 4, 9); c.fillRect(9, -4, 4, 9);
+          c.fillRect(-13, 4, 3, 4); c.fillRect(10, 4, 3, 4);
+          c.fillStyle = 'rgba(255,255,255,0.24)';
+          c.fillRect(-12, -2, 2, 3); c.fillRect(10, -2, 2, 3);
+        }
         c.fillStyle = '#30251f'; c.fillRect(-4, -7, 8, 2);
         c.fillStyle = '#e8c474'; c.fillRect(-1, -2, 2, 2); c.fillRect(-1, 3, 2, 2);
         c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(-8, 6, 16, 2);
@@ -1027,26 +1041,36 @@
         c.fillStyle = member.hairColor;
         c.fillRect(-12, -32, 24, 9); c.fillRect(-12, -26, 4, 12); c.fillRect(8, -26, 4, 12);
         if (member.hair === 'shoulder' || member.hair === 'bob') {
-          c.fillRect(-13, -21, 4, 15); c.fillRect(9, -21, 4, 15);
-          c.fillStyle = 'rgba(255,255,255,0.18)';
-          c.fillRect(-12, -18, 2, 8); c.fillRect(10, -18, 2, 8);
+          if (sideFacing) {
+            var backHairX = faceSide < 0 ? 8 : -12;
+            c.fillRect(backHairX, -23, 4, member.hair === 'shoulder' ? 18 : 14);
+            c.fillStyle = 'rgba(255,255,255,0.18)';
+            c.fillRect(backHairX + 1, -19, 2, 8);
+          } else {
+            c.fillRect(-13, -21, 4, 15); c.fillRect(9, -21, 4, 15);
+            c.fillStyle = 'rgba(255,255,255,0.18)';
+            c.fillRect(-12, -18, 2, 8); c.fillRect(10, -18, 2, 8);
+          }
         } else if (member.hair === 'bun') {
           c.fillStyle = member.hairColor; c.fillRect(3, -37, 8, 7);
           c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(5, -36, 3, 2);
         }
         c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(-8, -30, 5, 2);
-        if (facing !== 'up') {
+        if (facing === 'left' || facing === 'right') {
           c.fillStyle = '#30251f';
-          if (facing === 'left') c.fillRect(-7, -19, 3, 4);
-          else if (facing === 'right') c.fillRect(4, -19, 3, 4);
-          else { c.fillRect(-6, -20, 3, 4); c.fillRect(3, -20, 3, 4); }
+          c.fillRect(faceSide * 5 - 1, -20, 3, 4);
+          c.fillStyle = '#fff'; c.fillRect(faceSide * 5, -20, 1, 1);
+          c.fillStyle = member.skin; c.fillRect(faceSide * 8, -16, 3, 3);
+          c.fillStyle = '#c78673'; c.fillRect(faceSide * 5, -12, 3, 1);
+          c.fillStyle = 'rgba(218,116,108,0.45)'; c.fillRect(faceSide * 5, -14, 3, 2);
+        } else if (facing === 'down') {
+          c.fillStyle = '#30251f';
+          c.fillRect(-6, -20, 3, 4); c.fillRect(3, -20, 3, 4);
           c.fillStyle = '#fff';
-          if (facing === 'left') c.fillRect(-6, -20, 1, 1);
-          else if (facing === 'right') c.fillRect(5, -20, 1, 1);
-          else { c.fillRect(-5, -20, 1, 1); c.fillRect(4, -20, 1, 1); }
+          c.fillRect(-5, -20, 1, 1); c.fillRect(4, -20, 1, 1);
           c.fillStyle = 'rgba(218,116,108,0.45)';
-          if (facing === 'down') { c.fillRect(-9, -14, 3, 2); c.fillRect(6, -14, 3, 2); }
-        } else {
+          c.fillRect(-9, -14, 3, 2); c.fillRect(6, -14, 3, 2);
+        } else if (facing === 'up') {
           c.fillStyle = member.hairColor; c.fillRect(-8, -24, 16, 8);
           c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(-5, -23, 7, 2);
         }
@@ -1875,7 +1899,10 @@
           var offsetX = (col - (inRow - 1) / 2) * 35;
           var offsetY = (row - (rows - 1) / 2) * 56;
           var bob = moved ? Math.abs(Math.sin(state.walkTime + i)) * -6 : Math.sin(ts / 500 + i) * -1.5;
-          drawCharacter(ctx, m, baseX + offsetX * sc, baseY + offsetY * sc, sc, bob, state.facing, moved ? Math.sin(state.walkTime + i) : 0);
+          var sideFacing = state.facing === 'left' || state.facing === 'right';
+          var charX = baseX + (sideFacing ? offsetY : offsetX) * sc;
+          var charY = baseY + (sideFacing ? offsetX : offsetY) * sc;
+          drawCharacter(ctx, m, charX, charY, sc, bob, state.facing, moved ? Math.sin(state.walkTime + i) : 0);
         });
 
         if (state.cursorX > 0 && state.cursorY > 0) {
