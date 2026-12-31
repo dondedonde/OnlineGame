@@ -293,13 +293,13 @@
       }
 
       function drawRobotVisitors(ts, roomId) {
-        var scale = Math.max(0.72, Math.min(1.25, viewW / 900));
+        var scale = Math.max(0.9, Math.min(1.35, viewW / 780));
         var types = ['humanoid', 'quadruped', 'vacuum', 'mobile'];
         var stations = [
           { x: 0.12, y: 0.51 },
           { x: 0.88, y: 0.51 },
-          { x: 0.22, y: 0.80 },
-          { x: 0.78, y: 0.80 }
+          { x: 0.24, y: 0.71 },
+          { x: 0.76, y: 0.71 }
         ];
         stations.forEach(function (station, index) {
           drawRobot(viewW * station.x, viewH * station.y, scale,
