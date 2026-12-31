@@ -5,6 +5,7 @@
   var viewW;
   var viewH;
   var use50RunsTheme = false;
+  var useRobotTheme = false;
 
       function drawPixelFurniture(x, y, w, h, top, edge) {
         ctx.fillStyle = 'rgba(25,18,24,0.28)'; ctx.fillRect(x + 5, y + h - 1, w, 8);
@@ -231,6 +232,81 @@
         ctx.fillRect(x + 16, y + 4, 6, 3);
       }
 
+      function drawRobot(x, y, scale, type, time) {
+        ctx.save();
+        ctx.translate(x, y + Math.sin(time / 500 + x) * 1.5);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(18,25,31,0.3)';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, type === 'vacuum' ? 24 : 19, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (type === 'humanoid') {
+          ctx.fillStyle = '#243640'; ctx.fillRect(-5, -52, 10, 9);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-2, -55, 4, 4);
+          ctx.fillStyle = '#b6cbd0'; ctx.fillRect(-13, -44, 26, 23);
+          ctx.fillStyle = '#405b66'; ctx.fillRect(-10, -40, 20, 15);
+          ctx.fillStyle = '#172b36'; ctx.fillRect(-7, -35, 5, 5); ctx.fillRect(2, -35, 5, 5);
+          ctx.fillStyle = '#8df7e5'; ctx.fillRect(-6, -34, 3, 3); ctx.fillRect(3, -34, 3, 3);
+          ctx.fillStyle = '#8faeb7'; ctx.fillRect(-14, -18, 28, 21);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-5, -13, 10, 5);
+          ctx.fillStyle = '#b6cbd0';
+          ctx.fillRect(-22, -17, 7, 20); ctx.fillRect(15, -17, 7, 20);
+          ctx.fillRect(-11, 3, 8, 16); ctx.fillRect(3, 3, 8, 16);
+          ctx.fillStyle = '#405b66'; ctx.fillRect(-13, 17, 12, 4); ctx.fillRect(1, 17, 12, 4);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-24, 0, 11, 4); ctx.fillRect(13, 0, 11, 4);
+        } else if (type === 'quadruped') {
+          ctx.fillStyle = '#506875'; ctx.fillRect(-20, -21, 39, 19);
+          ctx.fillStyle = '#b6cbd0'; ctx.fillRect(-17, -18, 31, 13);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-6, -16, 10, 4);
+          ctx.fillStyle = '#718c96';
+          ctx.fillRect(-17, -3, 6, 17); ctx.fillRect(-8, -3, 6, 17);
+          ctx.fillRect(7, -3, 6, 17); ctx.fillRect(16, -3, 6, 17);
+          ctx.fillStyle = '#405b66';
+          ctx.fillRect(-19, 11, 10, 4); ctx.fillRect(-10, 11, 10, 4);
+          ctx.fillRect(5, 11, 10, 4); ctx.fillRect(14, 11, 10, 4);
+          ctx.fillStyle = '#a9c1c8'; ctx.fillRect(12, -30, 16, 15);
+          ctx.fillStyle = '#172b36'; ctx.fillRect(21, -26, 3, 3);
+          ctx.fillStyle = '#8df7e5'; ctx.fillRect(22, -26, 2, 2);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-24, -19, 7, 3);
+        } else if (type === 'vacuum') {
+          ctx.fillStyle = '#243640'; ctx.beginPath(); ctx.arc(0, -5, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#91aeb6'; ctx.beginPath(); ctx.arc(0, -8, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#d0e1e2'; ctx.fillRect(-12, -18, 24, 5);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-7, -6, 14, 4);
+          ctx.fillStyle = '#405b66'; ctx.fillRect(-8, -2, 16, 5);
+          ctx.fillStyle = '#b6cbd0'; ctx.fillRect(-5, -25, 10, 5);
+          ctx.fillStyle = '#8df7e5'; ctx.fillRect(-2, -24, 4, 2);
+        } else {
+          ctx.fillStyle = '#243640'; ctx.fillRect(-18, -5, 7, 15); ctx.fillRect(11, -5, 7, 15);
+          ctx.fillStyle = '#101c22'; ctx.fillRect(-20, 5, 11, 8); ctx.fillRect(9, 5, 11, 8);
+          ctx.fillStyle = '#829da5'; ctx.fillRect(-14, -35, 28, 33);
+          ctx.fillStyle = '#b6cbd0'; ctx.fillRect(-11, -32, 22, 25);
+          ctx.fillStyle = '#405b66'; ctx.fillRect(-9, -27, 18, 10);
+          ctx.fillStyle = '#8df7e5'; ctx.fillRect(-6, -24, 4, 4); ctx.fillRect(3, -24, 4, 4);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-4, -15, 8, 3);
+          ctx.fillStyle = '#243640'; ctx.fillRect(-2, -43, 4, 8);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-4, -45, 8, 4);
+          ctx.fillStyle = '#59d8dc'; ctx.fillRect(-17, -1, 7, 4); ctx.fillRect(10, -1, 7, 4);
+        }
+        ctx.restore();
+      }
+
+      function drawRobotVisitors(ts, roomId) {
+        var scale = Math.max(0.72, Math.min(1.25, viewW / 900));
+        var types = ['humanoid', 'quadruped', 'vacuum', 'mobile'];
+        var stations = [
+          { x: 0.12, y: 0.51 },
+          { x: 0.88, y: 0.51 },
+          { x: 0.22, y: 0.80 },
+          { x: 0.78, y: 0.80 }
+        ];
+        stations.forEach(function (station, index) {
+          drawRobot(viewW * station.x, viewH * station.y, scale,
+            types[(index + roomId - 1) % types.length], ts + index * 180);
+        });
+      }
+
       function drawRoomProps(r) {
         var left = viewW * 0.18, right = viewW * 0.82, y = viewH * 0.68;
         if ([1, 2, 4, 6, 7, 12].indexOf(r.id) !== -1) {
@@ -272,7 +348,7 @@
 
       function drawPixelRoom(r, ts) {
         var wallH = viewH * 0.20;
-        ctx.fillStyle = r.floor; ctx.fillRect(0, 0, viewW, viewH);
+        ctx.fillStyle = useRobotTheme ? '#586d78' : r.floor; ctx.fillRect(0, 0, viewW, viewH);
         var floorStep = r.id === 3 || r.id === 8 ? 40 : 48;
         for (var ty = wallH; ty < viewH; ty += 32) {
           var offset = Math.floor((ty - wallH) / 32) % 2 ? floorStep / 2 : 0;
@@ -290,9 +366,20 @@
             ctx.fillRect(tx + 17, ty + 26, 12, 2);
           }
         }
-        ctx.fillStyle = r.wall; ctx.fillRect(0, 0, viewW, wallH);
+        ctx.fillStyle = useRobotTheme ? '#263b49' : r.wall; ctx.fillRect(0, 0, viewW, wallH);
         ctx.fillStyle = 'rgba(255,255,255,0.09)';
         for (var panel = 0; panel < viewW; panel += 96) ctx.fillRect(panel + 4, 18, 82, wallH - 30);
+        if (useRobotTheme) {
+          ctx.fillStyle = '#59d8dc';
+          ctx.fillRect(viewW * 0.07, wallH * 0.72, viewW * 0.18, 3);
+          ctx.fillRect(viewW * 0.75, wallH * 0.72, viewW * 0.18, 3);
+          for (var light = 0; light < 3; light++) {
+            ctx.globalAlpha = 0.55 + Math.sin(ts / 280 + light) * 0.35;
+            ctx.fillRect(viewW * 0.08 + light * 12, wallH * 0.4, 6, 6);
+            ctx.fillRect(viewW * 0.9 - light * 12, wallH * 0.4, 6, 6);
+          }
+          ctx.globalAlpha = 1;
+        }
         ctx.fillStyle = '#34251f'; ctx.fillRect(0, wallH - 9, viewW, 13);
         ctx.fillStyle = '#9b7048'; ctx.fillRect(0, wallH + 4, viewW, 7);
 
@@ -322,8 +409,8 @@
         }
 
         var rugX = viewW * 0.29, rugY = viewH * 0.46, rugW = viewW * 0.42, rugH = viewH * 0.25;
-        ctx.fillStyle = '#49362e'; ctx.fillRect(rugX, rugY, rugW, rugH);
-        ctx.fillStyle = r.rug; ctx.fillRect(rugX + 5, rugY + 5, rugW - 10, rugH - 10);
+        ctx.fillStyle = useRobotTheme ? '#182c37' : '#49362e'; ctx.fillRect(rugX, rugY, rugW, rugH);
+        ctx.fillStyle = useRobotTheme ? '#3c7880' : r.rug; ctx.fillRect(rugX + 5, rugY + 5, rugW - 10, rugH - 10);
         if (use50RunsTheme) {
           ctx.fillStyle = '#f4f5ed';
           for (var lane = 0; lane < 4; lane++) {
@@ -503,6 +590,7 @@
           }
         }
         drawPixelPlant(viewW * 0.12, viewH * 0.53);
+        if (useRobotTheme) drawRobotVisitors(ts, r.id);
         if (use50RunsTheme) {
           ctx.fillStyle = 'rgba(7,88,120,0.08)';
           ctx.fillRect(0, 0, viewW, viewH);
@@ -510,11 +598,12 @@
       }
 
   global.GameSceneAssets = {
-    drawPixelRoom: function (canvasContext, width, height, room, time, themed) {
+    drawPixelRoom: function (canvasContext, width, height, room, time, themed, robotThemed) {
       ctx = canvasContext;
       viewW = width;
       viewH = height;
       use50RunsTheme = themed;
+      useRobotTheme = robotThemed;
       drawPixelRoom(room, time);
     }
   };

@@ -270,6 +270,16 @@
       margin-bottom: 10px; border-bottom: 2.5px solid #d5cebd; padding-bottom: 8px;
     }
     .modal-head h2 { margin: 0; font-size: clamp(16px, 2vw, 23px); color: var(--poke-blue); }
+    .difficulty-control {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin: 0 0 10px; color: var(--text); font-weight: 900;
+    }
+    .difficulty-control button {
+      width: 38px; height: 38px; border: 2px solid #7288b5; border-radius: 10px;
+      background: #e5ecfa; color: #24365f; font-size: 24px; font-weight: 900; cursor: pointer;
+    }
+    .difficulty-control button:disabled { opacity: 0.45; cursor: default; }
+    #puzDifficultyLevel { min-width: 150px; text-align: center; }
     #puzAssignment {
       margin: 0 0 12px; padding: 10px 12px; border: 2px solid #d5ad47; border-radius: 12px;
       background: #fff1bb; color: #392a08; font-weight: 900; text-align: center;
@@ -282,6 +292,14 @@
       border-color: #075878; background: #f1f6de; color: #16455b; box-shadow: 0 4px 0 #06445d;
     }
     #app.theme-50runs .puz-btn.correct { border-color: #8eb721; }
+    #app.theme-robots .hud-pill { border-color: #59d8dc; }
+    #app.theme-robots .modal-card { border-color: #287c89; }
+    #app.theme-robots .modal-head h2 { color: #176b78; }
+    #app.theme-robots #puzAssignment { border-color: #59d8dc; background: #e5f8f7; color: #16455b; }
+    #app.theme-robots .puz-btn {
+      border-color: #287c89; background: #e5f8f7; color: #16455b; box-shadow: 0 4px 0 #1c5c68;
+    }
+    #app.theme-robots .puz-btn.correct { border-color: #39a99f; }
     .close-btn {
       background: #c94a3d; color: #fff; border: 2px solid var(--ink); border-radius: 10px;
       padding: 6px 12px; font-weight: 800; cursor: pointer;
@@ -545,6 +563,11 @@
           <h2 id="puzTitle">Rätsel</h2>
           <button class="close-btn" id="closePuz" type="button">Später</button>
         </div>
+        <div class="difficulty-control" aria-label="Schwierigkeitsgrad des Rätsels">
+          <button id="decreasePuzzleDifficulty" type="button" aria-label="Schwierigkeit verringern">−</button>
+          <span id="puzDifficultyLevel" aria-live="polite"></span>
+          <button id="increasePuzzleDifficulty" type="button" aria-label="Schwierigkeit erhöhen">+</button>
+        </div>
         <p id="puzAssignment" aria-live="polite"></p>
         <div id="puzBody"></div>
         <div class="puz-feedback" id="puzFeedback"></div>
@@ -755,6 +778,7 @@
       ];
       var players = DEFAULT_AVATARS.slice();
       var is50RunsTheme = false;
+      var isRobotTheme = false;
       var OUTFITS = [
         { name: 'Korall-Pullover', shirt: '#dc7057', pants: '#4b607b', kind: 'sweater' },
         { name: 'Roter Pullover', shirt: '#c9433e', pants: '#414653', kind: 'sweater' },
@@ -781,6 +805,8 @@
         { value: '#89847e', name: 'Grau' }
       ];
       var DIFFICULTY_NAMES = ['Leicht', 'Locker', 'Mittel', 'Schwierig', 'Sehr schwierig', 'Extrem', 'Profi', 'Experte', 'Meister', 'Legende'];
+      var puzzleDifficultyLevels = Object.create(null);
+      var activePuzzleRoom = null;
       var setupStep = -1;
 
       function getDifficultyLevel(age) {
@@ -789,6 +815,10 @@
 
       function getPuzzleDifficultyLevel(playerLevel) {
         return is50RunsTheme ? 10 : Math.min(playerLevel, DIFFICULTY_NAMES.length - 1);
+      }
+
+      function getMaximumPuzzleDifficultyLevel() {
+        return is50RunsTheme ? DIFFICULTY_NAMES.length : DIFFICULTY_NAMES.length - 1;
       }
 
       function getPuzzlePlayer(room) {
@@ -869,8 +899,10 @@
       function drawPixelRoom(r, ts) {
         var scene = is50RunsTheme
           ? { id: r.id, floor: '#707a76', wall: '#405760', rug: '#a4cf2a' }
-          : r;
-        window.GameSceneAssets.drawPixelRoom(ctx, viewW, viewH, scene, ts, is50RunsTheme);
+          : isRobotTheme
+            ? { id: r.id, floor: '#586d78', wall: '#263b49', rug: '#3c7880' }
+            : r;
+        window.GameSceneAssets.drawPixelRoom(ctx, viewW, viewH, scene, ts, is50RunsTheme, isRobotTheme);
       }
 
 
@@ -1333,27 +1365,38 @@
 
       function openPuzzle(room) {
         if (is50RunsTheme && state.solved.has(room.id)) return;
+        activePuzzleRoom = room;
         var modal = document.getElementById('puzzleModal');
         var title = document.getElementById('puzTitle');
         var body = document.getElementById('puzBody');
         var fb = document.getElementById('puzFeedback');
         var assignedPlayer = getPuzzlePlayer(room);
         var playerLevel = assignedPlayer.difficultyLevel;
-        var difficultyLevel = getPuzzleDifficultyLevel(playerLevel);
+        var difficultyLevel = Number.isInteger(puzzleDifficultyLevels[room.id])
+          ? puzzleDifficultyLevels[room.id]
+          : getPuzzleDifficultyLevel(playerLevel);
+        var maxDifficultyLevel = getMaximumPuzzleDifficultyLevel();
+        document.getElementById('puzDifficultyLevel').textContent =
+          'Stufe ' + difficultyLevel + ' · ' + DIFFICULTY_NAMES[difficultyLevel - 1];
+        document.getElementById('decreasePuzzleDifficulty').disabled = difficultyLevel <= 1;
+        document.getElementById('increasePuzzleDifficulty').disabled = difficultyLevel >= maxDifficultyLevel;
         fb.textContent = ''; fb.style.color = '#1e3f7a';
         title.textContent = is50RunsTheme
           ? '#50runs-Challenge · Raum ' + room.id + ': ' + RUN_CHALLENGES[room.id - 1].name
-          : 'Raum ' + room.id + ': ' + room.name + ' – Zahl ' + room.id;
+          : (isRobotTheme ? '🤖 Robotik-Labor · ' : 'Raum ') + room.id + ': ' + room.name +
+            (isRobotTheme ? ' – Energiekristall ' : ' – Zahl ') + room.id;
         var levelLabel = 'Level ' + playerLevel + ' (' + DIFFICULTY_NAMES[playerLevel - 1] + ')';
         if (playerLevel !== difficultyLevel) {
           levelLabel += ' · Rätsel-Level ' + difficultyLevel + ' (' + DIFFICULTY_NAMES[difficultyLevel - 1] + ')';
         }
         document.getElementById('puzAssignment').textContent =
-          'Dieses Rätsel ist für ' + assignedPlayer.name + (is50RunsTheme ? ' · #50runs' : '') + ' · ' + levelLabel;
+          'Dieses Rätsel ist für ' + assignedPlayer.name +
+          (is50RunsTheme ? ' · #50runs' : (isRobotTheme ? ' · Roboter-Modus' : '')) + ' · ' + levelLabel;
         body.innerHTML = '';
 
         function win() {
           if (is50RunsTheme && state.solved.has(room.id)) return;
+          activePuzzleRoom = null;
           playSuccessChord();
           fb.style.color = '#1e7a3b';
           var ordinal = PUZZLE_ORDINALS[room.id - 1];
@@ -1362,13 +1405,15 @@
             fb.textContent = 'Raum ' + state.runsCollected + ' geschafft: +' + RUNS_PER_CHALLENGE + ' Runs (' +
               (state.runsCollected * RUNS_PER_CHALLENGE) + '/' + RUN_TOTAL + ')! 🏃';
           } else {
-            fb.textContent = 'Super gemacht! Du bekommst die ' + ordinal + ' Glitzerzahl! ✨';
+            fb.textContent = isRobotTheme
+              ? 'Super gemacht! Du hast den ' + ordinal + ' Energiekristall aktiviert! 🤖'
+              : 'Super gemacht! Du bekommst die ' + ordinal + ' Glitzerzahl! ✨';
           }
           state.solved.add(room.id);
           updateHud();
           showRewardAnimation(is50RunsTheme
             ? '🏃 +' + RUNS_PER_CHALLENGE + ' Runs · ' + (state.runsCollected * RUNS_PER_CHALLENGE) + '/' + RUN_TOTAL
-            : '✨ ' + ordinal + ' Glitzerzahl eingesammelt!');
+            : (isRobotTheme ? '🤖 ' + ordinal + ' Energiekristall aktiviert!' : '✨ ' + ordinal + ' Glitzerzahl eingesammelt!'));
           setTimeout(function () {
             modal.style.display = 'none';
             if (is50RunsTheme && state.runsCollected === RUN_CHALLENGE_COUNT) {
@@ -1387,19 +1432,32 @@
               ]);
             } else if (room.id < 12) {
               showDialogQueue(assignedPlayer.name, [
-                'Das ' + ordinal + ' Rätsel ist geschafft! Du bekommst die ' + ordinal + ' Glitzerzahl.',
-                'Rechts ist eine leuchtende Tür aufgegangen.',
-                'Geht mit der Familie zur Tür (oder tippt darauf), um in den nächsten Raum zu wechseln!'
+                isRobotTheme
+                  ? 'Das ' + ordinal + ' Robotik-Rätsel ist geschafft! Der ' + ordinal + ' Energiekristall ist aktiviert.'
+                  : 'Das ' + ordinal + ' Rätsel ist geschafft! Du bekommst die ' + ordinal + ' Glitzerzahl.',
+                isRobotTheme ? 'Die Roboter-Crew hat die nächste Tür freigeschaltet.' : 'Rechts ist eine leuchtende Tür aufgegangen.',
+                isRobotTheme
+                  ? 'Geh zur Tür (oder tippe darauf), um die nächste Roboter-Station zu besuchen!'
+                  : 'Geht mit der Familie zur Tür (oder tippt darauf), um in den nächsten Raum zu wechseln!'
               ]);
             } else {
               state.finaleShown = true;
-              showSceneTransition('Alle Glitzerzahlen zurück!', 'Frohes neues Jahr!', 'finale');
+              showSceneTransition(
+                isRobotTheme ? 'Alle Energiekristalle aktiviert!' : 'Alle Glitzerzahlen zurück!',
+                isRobotTheme ? 'Die Roboter-Villa ist wieder voller Energie!' : 'Frohes neues Jahr!',
+                'finale'
+              );
               spawnFireworks(24);
-              showDialogQueue('Alle gemeinsam', [
-                'Das ' + ordinal + ' Rätsel ist geschafft! Ihr bekommt die ' + ordinal + ' Glitzerzahl.',
-                'Juhu! Alle 12 Glitzer-Zahlen sind zurück an der großen Silvester-Uhr!',
-                'Frohes neues Jahr! Genießt das ruhige Feuerwerk über unserer Villa!'
-              ]);
+              showDialogQueue(isRobotTheme ? assignedPlayer.name : 'Alle gemeinsam', isRobotTheme
+                ? [
+                  'Das letzte Robotik-Rätsel ist geschafft! Alle 12 Energiekristalle sind aktiviert!',
+                  'Die Roboter feiern mit dir: Die ganze Villa leuchtet wieder! 🤖🎉'
+                ]
+                : [
+                  'Das ' + ordinal + ' Rätsel ist geschafft! Ihr bekommt die ' + ordinal + ' Glitzerzahl.',
+                  'Juhu! Alle 12 Glitzer-Zahlen sind zurück an der großen Silvester-Uhr!',
+                  'Frohes neues Jahr! Genießt das ruhige Feuerwerk über unserer Villa!'
+                ]);
             }
           }, 680);
         }
@@ -2036,13 +2094,30 @@
 
       function updateHud() {
         var r = ROOMS[state.roomIdx];
-        document.getElementById('roomLabel').textContent = r.id + '. ' + r.name;
+        document.getElementById('roomLabel').textContent = isRobotTheme
+          ? '🤖 Station ' + r.id + ' · ' + r.name
+          : r.id + '. ' + r.name;
         document.getElementById('clockCount').textContent = is50RunsTheme
           ? '🏃 ' + (state.runsCollected * RUNS_PER_CHALLENGE) + ' / ' + RUN_TOTAL + ' Runs'
-          : '✨ ' + state.solved.size + ' / 12 Zahlen';
+          : isRobotTheme
+            ? '🤖 ' + state.solved.size + ' / 12 Energiekristalle'
+            : '✨ ' + state.solved.size + ' / 12 Zahlen';
         document.getElementById('runSeedLabel').textContent = is50RunsTheme
           ? '🏃 #50runs · Level 10'
-          : '🎲 Runde #' + state.runSeed;
+          : isRobotTheme ? '🤖 Roboter-Modus' : '🎲 Runde #' + state.runSeed;
+      }
+
+      function adjustPuzzleDifficulty(change) {
+        if (!activePuzzleRoom) return;
+        var room = activePuzzleRoom;
+        var playerLevel = getPuzzlePlayer(room).difficultyLevel;
+        var currentLevel = Number.isInteger(puzzleDifficultyLevels[room.id])
+          ? puzzleDifficultyLevels[room.id]
+          : getPuzzleDifficultyLevel(playerLevel);
+        var nextLevel = Math.max(1, Math.min(getMaximumPuzzleDifficultyLevel(), currentLevel + change));
+        if (nextLevel === currentLevel) return;
+        puzzleDifficultyLevels[room.id] = nextLevel;
+        openPuzzle(room);
       }
 
       function enterRoom(idx) {
@@ -2054,8 +2129,8 @@
         var r = ROOMS[idx];
         if (state.started && previousRoomIdx !== idx) {
           showSceneTransition(
-            is50RunsTheme ? 'Raum ' + (idx + 1) : (idx + 1) + '. ' + r.name,
-            is50RunsTheme ? RUN_CHALLENGES[idx].name : 'Ein neuer Raum wartet!',
+            is50RunsTheme ? 'Raum ' + (idx + 1) : isRobotTheme ? '🤖 Roboter-Station ' + (idx + 1) : (idx + 1) + '. ' + r.name,
+            is50RunsTheme ? RUN_CHALLENGES[idx].name : isRobotTheme ? 'Die Roboter-Crew wartet auf dich!' : 'Ein neuer Raum wartet!',
             'room-changing'
           );
         }
@@ -2063,7 +2138,9 @@
           var assignedPlayer = getPuzzlePlayer(r);
           var intro = is50RunsTheme
             ? 'Raum ' + r.id + ' von ' + RUN_CHALLENGE_COUNT + ': ' + RUN_CHALLENGES[r.id - 1].intro
-            : assignedPlayer.name + ' ist mit dem Rätsel an der Reihe. ' + r.intro;
+            : isRobotTheme
+              ? assignedPlayer.name + ', die Roboter-Crew braucht Hilfe: ' + r.intro
+              : assignedPlayer.name + ' ist mit dem Rätsel an der Reihe. ' + r.intro;
           showDialogQueue(assignedPlayer.name, [intro]);
         }
       }
@@ -2401,6 +2478,8 @@
         }
         is50RunsTheme = configuredPlayers.length === 1 &&
           configuredPlayers[0].name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === 'rene';
+        isRobotTheme = configuredPlayers.length === 1 && configuredPlayers[0].name.toLowerCase() === 'peter';
+        if (isRobotTheme) configuredPlayers[0].isRobot = true;
         if (is50RunsTheme) {
           configuredPlayers[0].isRunner = true;
           configuredPlayers[0].difficultyLevel = 10;
@@ -2416,9 +2495,10 @@
         }
         players = configuredPlayers;
         appEl.classList.toggle('theme-50runs', is50RunsTheme);
+        appEl.classList.toggle('theme-robots', isRobotTheme);
         document.title = is50RunsTheme
           ? '#50runs-Laufroute – Die große Villa'
-          : 'Die Suche nach den 12 Glitzer-Zahlen – Die große Villa';
+          : isRobotTheme ? 'Die Roboter-Villa – Robotik-Abenteuer' : 'Die Suche nach den 12 Glitzer-Zahlen – Die große Villa';
         var ov = document.getElementById('startOverlay');
         if (ov) { ov.style.display = 'none'; ov.style.pointerEvents = 'none'; }
         state.started = true;
@@ -2426,12 +2506,14 @@
         state.runsCollected = 0;
         state.fireworks = [];
         state.finaleShown = false;
+        puzzleDifficultyLevels = Object.create(null);
+        activePuzzleRoom = null;
         state.runSeed = 1 + Math.floor(Math.random() * 999);
         try { initAudio(); } catch (e) {}
         updateHud();
         showSceneTransition(
-          is50RunsTheme ? '#50runs-Laufroute' : 'Willkommen in der Villa',
-          is50RunsTheme ? 'Die #50runs-Challenge beginnt!' : 'Die Suche nach den Glitzer-Zahlen beginnt!',
+          is50RunsTheme ? '#50runs-Laufroute' : isRobotTheme ? 'Willkommen in der Roboter-Villa' : 'Willkommen in der Villa',
+          is50RunsTheme ? 'Die #50runs-Challenge beginnt!' : isRobotTheme ? 'Aktiviere alle 12 Energiekristalle und hilf den Robotern!' : 'Die Suche nach den Glitzer-Zahlen beginnt!',
           'story-opening'
         );
         var dialogBox = document.getElementById('dialogBox');
@@ -2445,7 +2527,13 @@
             'Die Challenge erinnert an Bewegung, Motivation und gemeinsam Gutes tun. Dieses Spiel speichert keine echten Laufeinheiten.',
             'Mach dich bereit für zehn laufbezogene Rätsel und insgesamt 50 Runs!'
           ]
-          : [
+          : isRobotTheme
+            ? [
+              'Überraschung, Peter! Das Roboter-Easteregg ist aktiv: Die Villa ist voller humanoider und Quadruped-Roboter, Staubsauger und mobiler Helfer!',
+              'Die Roboter brauchen deine Hilfe: Löse in allen zwölf Stationen die Rätsel und aktiviere die Energiekristalle.',
+              'Die Roboter-Crew zählt auf dich. Auf geht’s in die Roboter-Villa! 🤖'
+            ]
+            : [
           'Hallo ihr Lieben! Bald beginnt das neue Jahr, aber unserer großen Silvester-Uhr fehlen alle 12 Glitzer-Zahlen!',
           'In jedem Raum unserer Villa wartet jetzt ein eigenes, abwechslungsreiches Rätsel auf uns.',
           'Nach jedem gelösten Rätsel öffnet sich rechts eine Tür in den nächsten Raum. Los geht es im Wohnzimmer!'
@@ -2462,6 +2550,12 @@
       document.getElementById('playerSetup').addEventListener('submit', startGame);
       renderPlayerFields();
       document.getElementById('btnNext').addEventListener('click', advanceDialog);
+      document.getElementById('decreasePuzzleDifficulty').addEventListener('click', function () {
+        adjustPuzzleDifficulty(-1);
+      });
+      document.getElementById('increasePuzzleDifficulty').addEventListener('click', function () {
+        adjustPuzzleDifficulty(1);
+      });
       document.getElementById('btnSpeak').addEventListener('click', function () {
         var txt = document.getElementById('dialogText').textContent;
         if (txt) speakText(txt);
@@ -2477,7 +2571,7 @@
         var grid = document.getElementById('mapGrid'); grid.innerHTML = '';
         document.querySelector('#mapModal .modal-head h2').textContent = is50RunsTheme
           ? '🏃 #50runs-Laufroute (10 Räume)'
-          : '🗺️ Die große Silvester-Villa (12 Räume)';
+          : isRobotTheme ? '🤖 Roboter-Villa (12 Stationen)' : '🗺️ Die große Silvester-Villa (12 Räume)';
         var mapRooms = is50RunsTheme ? ROOMS.slice(0, RUN_CHALLENGE_COUNT) : ROOMS;
         mapRooms.forEach(function (r, i) {
           var t = document.createElement('button'); t.type = 'button';
@@ -2493,7 +2587,10 @@
         document.getElementById('mapModal').style.display = 'flex';
       });
       document.getElementById('closeMap').addEventListener('click', function () { document.getElementById('mapModal').style.display = 'none'; });
-      document.getElementById('closePuz').addEventListener('click', function () { document.getElementById('puzzleModal').style.display = 'none'; });
+      document.getElementById('closePuz').addEventListener('click', function () {
+        activePuzzleRoom = null;
+        document.getElementById('puzzleModal').style.display = 'none';
+      });
 
       interactionLayer.addEventListener('pointermove', function (e) {
         var rect = interactionLayer.getBoundingClientRect();

@@ -1,7 +1,35 @@
 (function (global) {
   'use strict';
 
+      function drawRobotCharacter(c, x, y, s, bob, step) {
+        c.save();
+        c.translate(x, y + bob);
+        c.scale(s * 0.76, s);
+        var stride = Math.round((step || 0) * 2);
+        c.fillStyle = 'rgba(25,18,24,0.28)'; c.fillRect(-13, 19, 26, 4);
+        c.fillStyle = '#263b49';
+        c.fillRect(-11 - stride, 3, 8, 16); c.fillRect(3 + stride, 3, 8, 16);
+        c.fillRect(-13 - stride, 16, 12, 4); c.fillRect(1 + stride, 16, 12, 4);
+        c.fillStyle = '#a9c1c8'; c.fillRect(-13, -5, 26, 12);
+        c.fillStyle = '#405b66'; c.fillRect(-16, -5, 7, 18); c.fillRect(9, -5, 7, 18);
+        c.fillStyle = '#59d8dc'; c.fillRect(-18, 10, 11, 4); c.fillRect(7, 10, 11, 4);
+        c.fillStyle = '#839da5'; c.fillRect(-14, -25, 28, 23);
+        c.fillStyle = '#b6cbd0'; c.fillRect(-10, -22, 20, 16);
+        c.fillStyle = '#405b66'; c.fillRect(-8, -19, 16, 9);
+        c.fillStyle = '#8df7e5'; c.fillRect(-6, -17, 4, 4); c.fillRect(2, -17, 4, 4);
+        c.fillStyle = '#59d8dc'; c.fillRect(-3, -10, 6, 2);
+        c.fillStyle = '#263b49'; c.fillRect(-2, -33, 4, 9);
+        c.fillStyle = '#59d8dc'; c.fillRect(-5, -36, 10, 5);
+        c.fillStyle = '#d5e5e5'; c.fillRect(-11, -30, 22, 5);
+        c.fillStyle = '#8df7e5'; c.fillRect(-2, -29, 4, 2);
+        c.restore();
+      }
+
       function drawCharacter(c, member, x, y, s, bob, facing, step) {
+        if (member.isRobot) {
+          drawRobotCharacter(c, x, y, s, bob, step);
+          return;
+        }
         c.save();
         c.translate(x, y + bob);
         facing = facing || 'down';
