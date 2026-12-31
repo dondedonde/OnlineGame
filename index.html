@@ -159,6 +159,67 @@
       font-size: clamp(11px, 1.2vw, 14px); cursor: pointer;
     }
     .dlg-btn.next { background: #2d8a4e; border-color: #93e6ae; }
+    #dialogBox.story-opening { animation: story-dialog 800ms ease-out both; }
+    #sceneTransition {
+      position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px; padding: 24px;
+      color: #fff7e6; text-align: center; pointer-events: none; visibility: hidden;
+      background: radial-gradient(circle, rgba(39, 53, 91, 0.72), rgba(18, 15, 30, 0.82));
+    }
+    #sceneTransition strong { color: var(--gold); font-size: clamp(24px, 5vw, 52px); text-shadow: 0 4px 0 #684412; }
+    #sceneTransition span { font-size: clamp(15px, 2.3vw, 24px); font-weight: 800; }
+    #sceneTransition.story-opening { visibility: visible; animation: story-opening 1.6s ease-in-out both; }
+    #sceneTransition.room-changing { visibility: visible; animation: room-changing 1s ease-in-out both; }
+    #sceneTransition.finale { visibility: visible; background: radial-gradient(circle, rgba(82, 55, 11, 0.72), rgba(18, 15, 30, 0.84)); animation: finale-announce 2.4s ease-out both; }
+    #rewardToast {
+      position: absolute; z-index: 35; top: 76px; left: 50%;
+      max-width: calc(100% - 24px); padding: 10px 18px; border: 3px solid #fff0a8;
+      border-radius: 18px; background: rgba(36, 91, 59, 0.96); color: #fff;
+      font-size: clamp(15px, 2vw, 22px); font-weight: 900; text-align: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48); opacity: 0; visibility: hidden;
+      transform: translate(-50%, -12px); pointer-events: none;
+    }
+    #rewardToast.is-active { visibility: visible; animation: reward-pop 1.8s ease-out both; }
+    #clockCount.reward-pulse { animation: reward-pulse 700ms ease-in-out 2; }
+    @keyframes story-opening {
+      0% { opacity: 0; transform: scale(1.08); }
+      22% { opacity: 1; transform: scale(1); }
+      72% { opacity: 1; }
+      100% { opacity: 0; transform: scale(0.98); }
+    }
+    @keyframes story-dialog {
+      0% { opacity: 0; transform: translateY(22px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes room-changing {
+      0% { opacity: 0; transform: translateX(28px); }
+      24% { opacity: 1; transform: translateX(0); }
+      76% { opacity: 1; }
+      100% { opacity: 0; transform: translateX(-28px); }
+    }
+    @keyframes reward-pop {
+      0% { opacity: 0; transform: translate(-50%, -14px) scale(0.82); }
+      14% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+      25% { transform: translate(-50%, 0) scale(1); }
+      78% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+    }
+    @keyframes reward-pulse {
+      50% { transform: scale(1.14); border-color: #a4cf2a; }
+    }
+    @keyframes finale-announce {
+      0% { opacity: 0; transform: scale(1.12); }
+      15% { opacity: 1; transform: scale(1); }
+      75% { opacity: 1; }
+      100% { opacity: 0; transform: scale(0.98); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #dialogBox.story-opening, #sceneTransition.story-opening, #sceneTransition.room-changing,
+      #sceneTransition.finale, #rewardToast.is-active, #clockCount.reward-pulse {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
 
     /* Touch D-Pad */
     #dpad {
@@ -366,10 +427,10 @@
       overflow: hidden; touch-action: none; margin: 8px 0;
     }
     .sky-star {
-      position: absolute; width: 46px; height: 46px;
+      position: absolute; width: 40px; height: 40px;
       transform: translate(-50%, -50%);
       display: flex; align-items: center; justify-content: center;
-      font-size: 32px; cursor: pointer;
+      font-size: 28px; cursor: pointer;
       filter: drop-shadow(0 0 6px rgba(255, 220, 100, 0.7));
       transition: transform 0.14s, filter 0.14s;
     }
@@ -459,6 +520,11 @@
         <button class="dlg-btn next" id="btnNext" type="button">Weiter ▶</button>
       </div>
     </div>
+    <div id="sceneTransition" aria-live="polite" aria-atomic="true" aria-hidden="true">
+      <strong id="sceneTransitionTitle"></strong>
+      <span id="sceneTransitionSubtitle"></span>
+    </div>
+    <div id="rewardToast" role="status" aria-live="polite"></div>
 
     <!-- Map Modal -->
     <div class="modal" id="mapModal">
@@ -489,8 +555,8 @@
       <h1>✨ Die Suche nach den 12 Glitzer-Zahlen ✨</h1>
       <p>
         Ein gemütliches Silvester-Abenteuer in einer pixeligen Villa von oben. Wählt eure Gruppe und gestaltet eure Spielfiguren.
-        Frisur, Bart und Outfit legt ihr für jede Figur einzeln fest. Das Rätsel-Level richtet sich nach dem Alter.
-        Besucht alle 12 Räume und geht nach jedem gelösten Rätsel durch die geöffnete Tür weiter!
+        Frisur, Haarfarbe, Bart, Brille und Outfit legt ihr für jede Figur einzeln fest. Das Rätsel-Level richtet sich nach dem Alter.
+        Besucht die Räume der Villa und geht nach jedem gelösten Rätsel durch die geöffnete Tür weiter!
       </p>
       <form id="playerSetup">
         <p id="setupStepLabel" aria-live="polite"></p>
@@ -608,6 +674,45 @@
         } catch (e) {}
       }
 
+      var sceneTransitionTimer = null;
+      var rewardAnimationTimer = null;
+
+      function showSceneTransition(title, subtitle, animation) {
+        var overlay = document.getElementById('sceneTransition');
+        if (sceneTransitionTimer) clearTimeout(sceneTransitionTimer);
+        overlay.classList.remove('story-opening', 'room-changing', 'finale');
+        document.getElementById('sceneTransitionTitle').textContent = title;
+        document.getElementById('sceneTransitionSubtitle').textContent = subtitle;
+        overlay.setAttribute('aria-hidden', 'false');
+        void overlay.offsetWidth;
+        overlay.classList.add(animation);
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var duration = reducedMotion ? 1 : (animation === 'finale' ? 2400 : (animation === 'story-opening' ? 1600 : 1000));
+        sceneTransitionTimer = setTimeout(function () {
+          overlay.classList.remove(animation);
+          overlay.setAttribute('aria-hidden', 'true');
+          sceneTransitionTimer = null;
+        }, duration);
+      }
+
+      function showRewardAnimation(message) {
+        var toast = document.getElementById('rewardToast');
+        var counter = document.getElementById('clockCount');
+        if (rewardAnimationTimer) clearTimeout(rewardAnimationTimer);
+        toast.classList.remove('is-active');
+        toast.textContent = message;
+        void toast.offsetWidth;
+        toast.classList.add('is-active');
+        counter.classList.remove('reward-pulse');
+        void counter.offsetWidth;
+        counter.classList.add('reward-pulse');
+        rewardAnimationTimer = setTimeout(function () {
+          toast.classList.remove('is-active');
+          counter.classList.remove('reward-pulse');
+          rewardAnimationTimer = null;
+        }, window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1800);
+      }
+
       // ==================== 12 VILLA ROOMS & FAMILY ====================
       var ROOMS = [
         { id: 1, name: 'Wohnzimmer', floor: '#8e623f', wall: '#664961', rug: '#b54545', who: 'Kleine Schwester', intro: 'Schaut mal, dort beim großen roten Sofa funkelt etwas! Wir suchen passende Kissen-Pärchen.' },
@@ -622,6 +727,22 @@
         { id: 10, name: 'Sternwarte', floor: '#3e425c', wall: '#202642', rug: '#534575', who: 'Kleine Schwester', intro: 'Schaut durch das goldene Teleskop! Wischt oder tippt über alle Sterne am Himmel, um sie zu zählen.' },
         { id: 11, name: 'Atelier', floor: '#997a58', wall: '#615145', rug: '#b8704f', who: 'Große Schwester', intro: 'Hier wird gemalt! Mischt im Farbmisch-Labor neue Farben für unser Silvester-Bild.' },
         { id: 12, name: 'Uhrenhalle', floor: '#5c4a6b', wall: '#2d243b', rug: '#c99738', who: 'Alle gemeinsam', intro: 'Wir haben es fast geschafft! Setzt alle 12 Zahlen der Reihe nach auf die große Silvester-Uhr!' }
+      ];
+      var PUZZLE_ORDINALS = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte', 'achte', 'neunte', 'zehnte', 'elfte', 'zwölfte'];
+      var RUNS_PER_CHALLENGE = 5;
+      var RUN_CHALLENGE_COUNT = 10;
+      var RUN_TOTAL = RUNS_PER_CHALLENGE * RUN_CHALLENGE_COUNT;
+      var RUN_CHALLENGES = [
+        { name: 'Schuh-Memory', intro: 'Findet die passenden Paare aus der Laufausrüstung.' },
+        { name: 'Kilometer-Checkpoints', intro: 'Geht die Streckenmarkierungen der Reihe nach ab.' },
+        { name: 'Pace-Rechnung', intro: 'Berechnet die Laufzeit für die angegebene Strecke.' },
+        { name: 'Strecken-Gedächtnis', intro: 'Merkt euch die Abzweigungen und lauft die Strecke nach.' },
+        { name: 'Lauf-Ausrüstung', intro: 'Stellt die passende Ausrüstung für den Zieleinlauf zusammen.' },
+        { name: 'Laufwort', intro: 'Entschlüsselt ein Wort rund ums Laufen.' },
+        { name: 'Intervalltraining', intro: 'Bringt die Tempo-Intervalle in die richtige Reihenfolge.' },
+        { name: 'Streckenplanung', intro: 'Rechnet die Teilstrecken zu einer Gesamtdistanz zusammen.' },
+        { name: 'Wegweiser', intro: 'Merkt euch die Folge der Streckenmarkierungen.' },
+        { name: 'Ziellinie', intro: 'Ordnet die zehn Laufziele bis zu den 50 Runs.' }
       ];
 
       var exitZone = { x: 0.90, y: 0.56, radius: 0.085 };
@@ -650,13 +771,8 @@
         { value: 'bun', name: 'Dutt' },
         { value: 'neutral', name: 'Neutral' }
       ];
-      var HAIR_LENGTHS = [
-        { value: 'auto', name: 'Passend zur Frisur' },
-        { value: 'short', name: 'Kurz' },
-        { value: 'medium', name: 'Mittel' },
-        { value: 'long', name: 'Lang' }
-      ];
       var HAIR_COLORS = [
+        { value: '#49312c', name: 'Braun' },
         { value: 'auto', name: 'Natürlich (automatisch)' },
         { value: '#30251f', name: 'Schwarz' },
         { value: '#49312c', name: 'Dunkelbraun' },
@@ -665,11 +781,11 @@
         { value: '#a94f3b', name: 'Rot' },
         { value: '#89847e', name: 'Grau' }
       ];
-      var DIFFICULTY_NAMES = ['Leicht', 'Locker', 'Mittel', 'Schwierig', 'Sehr schwierig'];
+      var DIFFICULTY_NAMES = ['Leicht', 'Locker', 'Mittel', 'Schwierig', 'Sehr schwierig', 'Extrem', 'Profi', 'Experte', 'Meister', 'Legende'];
       var setupStep = -1;
 
       function getDifficultyLevel(age) {
-        return Math.min(5, Math.floor(age / 10) + 1);
+        return Math.min(10, Math.floor(age / 10) + 1);
       }
 
       function getPuzzlePlayer(room) {
@@ -681,6 +797,7 @@
         runSeed: 1,
         roomIdx: 0,
         solved: new Set(),
+        runsCollected: 0,
         playerX: 0.5,
         playerY: 0.74,
         targetX: 0.5,
@@ -840,7 +957,379 @@
         return out;
       }
 
+      function open50RunsPuzzle(room, difficultyLevel, body, win, wrong) {
+        if (room.id === 1) {
+          var gearSymbols = ['👟', '🥤', '🏅', '⏱️', '🧢', '🧦', '🦺', '🍌', '🏃', '🩹'];
+          var pairCount = Math.min(gearSymbols.length, 1 + Math.ceil(difficultyLevel / 2));
+          var deck = shuffleCopy(gearSymbols.slice(0, pairCount).concat(gearSymbols.slice(0, pairCount)));
+          var flipped = [], matched = 0, locked = false;
+          body.innerHTML = '<div class="puz-desc">Deckt die Laufutensilien auf und findet alle <strong>' + pairCount + ' Ausrüstungs-Paare</strong>!</div><div class="puz-grid" id="runMemory"></div>';
+          deck.forEach(function (symbol) {
+            var card = document.createElement('button');
+            card.type = 'button'; card.className = 'puz-btn'; card.textContent = '?';
+            card.onclick = function () {
+              if (locked || card.classList.contains('correct') || flipped.indexOf(card) !== -1) return;
+              card.textContent = symbol;
+              flipped.push(card);
+              if (flipped.length === 2) {
+                if (flipped[0].textContent === flipped[1].textContent) {
+                  flipped.forEach(function (item) { item.classList.add('correct'); });
+                  flipped = [];
+                  matched++;
+                  if (matched === pairCount) win();
+                } else {
+                  locked = true;
+                  wrong('Diese Ausrüstungsstücke sind kein Paar.');
+                  setTimeout(function () {
+                    flipped.forEach(function (item) { item.textContent = '?'; });
+                    flipped = [];
+                    locked = false;
+                  }, 700);
+                }
+              }
+            };
+            body.querySelector('#runMemory').appendChild(card);
+          });
+        } else if (room.id === 2) {
+          var checkpointCount = 3 + difficultyLevel;
+          var checkpoints = [];
+          for (var checkpointIndex = 1; checkpointIndex <= checkpointCount; checkpointIndex++) checkpoints.push(checkpointIndex / 2);
+          var expectedCheckpoints = checkpoints.slice();
+          var checkpointStep = 0;
+          body.innerHTML = '<div class="puz-desc">Tippt alle <strong>' + checkpointCount + ' Kilometer-Checkpoints vom kürzesten zum längsten</strong> an.</div><div class="puz-grid" id="runCheckpoints"></div>';
+          shuffleCopy(checkpoints).forEach(function (distance) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn';
+            button.textContent = String(distance).replace('.', ',') + ' km';
+            button.onclick = function () {
+              if (button.classList.contains('correct')) return;
+              if (distance === expectedCheckpoints[checkpointStep]) {
+                button.classList.add('correct');
+                checkpointStep++;
+                if (checkpointStep === checkpointCount) win();
+              } else {
+                wrong('Dieser Checkpoint kommt später auf der Strecke.');
+              }
+            };
+            body.querySelector('#runCheckpoints').appendChild(button);
+          });
+        } else if (room.id === 3) {
+          var distanceKm = difficultyLevel + 3;
+          var paceMinutes = 4 + (difficultyLevel % 3);
+          var totalMinutes = distanceKm * paceMinutes;
+          var timeChoices = shuffleCopy([
+            totalMinutes - paceMinutes * 2,
+            totalMinutes - paceMinutes,
+            totalMinutes,
+            totalMinutes + paceMinutes,
+            totalMinutes + paceMinutes * 2
+          ]);
+          body.innerHTML = '<div class="puz-desc">Ein Lauftempo von <strong>' + paceMinutes + ' Minuten pro Kilometer</strong> über <strong>' + distanceKm + ' Kilometer</strong>: Wie viele Minuten dauert der Lauf insgesamt?</div><div class="puz-grid" id="runTimes"></div>';
+          timeChoices.forEach(function (minutes) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn'; button.textContent = minutes + ' Minuten';
+            button.onclick = function () {
+              if (minutes === totalMinutes) win();
+              else wrong('Rechnet Minuten pro Kilometer mal Kilometer.');
+            };
+            body.querySelector('#runTimes').appendChild(button);
+          });
+        } else if (room.id === 4) {
+          var directions = [
+            { label: 'Links', symbol: '⬅️' },
+            { label: 'Rechts', symbol: '➡️' },
+            { label: 'Geradeaus', symbol: '⬆️' },
+            { label: 'Wenden', symbol: '⬇️' }
+          ];
+          var routeLength = 3 + difficultyLevel;
+          var route = [];
+          for (var routeIndex = 0; routeIndex < routeLength; routeIndex++) {
+            route.push(Math.floor(Math.random() * directions.length));
+          }
+          var routeStep = 0, showingRoute = false;
+          body.innerHTML = '<div class="puz-desc">Merkt euch die ' + routeLength + ' Abzweigungen. Tippt danach die Strecke in derselben Reihenfolge nach.</div>' +
+            '<div style="text-align:center;"><button class="puz-btn" id="showRunRoute" type="button">Strecke anzeigen</button><div id="runRouteHint" aria-live="polite">Tippt auf „Strecke anzeigen“.</div></div>' +
+            '<div class="puz-grid" id="runRouteButtons"></div>';
+          var routeHint = body.querySelector('#runRouteHint');
+          var routeButtons = directions.map(function (direction, index) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn'; button.textContent = direction.symbol + ' ' + direction.label;
+            button.disabled = true;
+            button.onclick = function () {
+              if (showingRoute || button.disabled) return;
+              if (index !== route[routeStep]) {
+                routeStep = 0;
+                routeButtons.forEach(function (item) { item.disabled = true; });
+                routeHint.textContent = 'Strecke verpasst. Schaut sie euch noch einmal an.';
+                wrong('Das war die falsche Abzweigung.');
+                return;
+              }
+              routeStep++;
+              if (routeStep === route.length) win();
+            };
+            body.querySelector('#runRouteButtons').appendChild(button);
+            return button;
+          });
+          body.querySelector('#showRunRoute').onclick = function () {
+            if (showingRoute) return;
+            showingRoute = true;
+            routeStep = 0;
+            routeButtons.forEach(function (button) { button.disabled = true; });
+            var shownIndex = 0;
+            function showNextDirection() {
+              if (shownIndex === route.length) {
+                showingRoute = false;
+                routeHint.textContent = 'Jetzt die Strecke nachlaufen!';
+                routeButtons.forEach(function (button) { button.disabled = false; });
+                return;
+              }
+              routeHint.textContent = directions[route[shownIndex]].symbol;
+              setTimeout(function () {
+                routeHint.textContent = '…';
+                shownIndex++;
+                setTimeout(showNextDirection, 180);
+              }, 420);
+            }
+            showNextDirection();
+          };
+        } else if (room.id === 5) {
+          var essentialPool = [
+            { label: 'Laufschuhe', symbol: '👟' }, { label: 'Wasser', symbol: '🥤' },
+            { label: 'Reflektorweste', symbol: '🦺' }, { label: 'Stoppuhr', symbol: '⏱️' },
+            { label: 'Startnummer', symbol: '🎽' }, { label: 'Laufsocken', symbol: '🧦' },
+            { label: 'Energiegel', symbol: '🍯' }, { label: 'Laufkappe', symbol: '🧢' }
+          ];
+          var distractionPool = [
+            { label: 'Schlittschuhe', symbol: '⛸️' }, { label: 'Taucherbrille', symbol: '🤿' },
+            { label: 'Badeente', symbol: '🦆' }, { label: 'Gießkanne', symbol: '🪴' },
+            { label: 'Kochlöffel', symbol: '🥄' }, { label: 'Sofa', symbol: '🛋️' }
+          ];
+          var essentials = essentialPool.slice();
+          var essentialCount = essentials.length;
+          var distractions = pickRandom(distractionPool, Math.min(distractionPool.length, 1 + Math.ceil(difficultyLevel / 2)));
+          var selectedItems = new Set();
+          var allItems = shuffleCopy(essentials.concat(distractions));
+          body.innerHTML = '<div class="puz-desc">Stellt die komplette Laufausrüstung zusammen. Wählt alle <strong>' + essentialCount + ' passenden Gegenstände</strong> aus.</div>' +
+            '<div class="puz-grid" id="runGear"></div><div class="puz-grid"><button class="puz-btn" id="checkRunGear" type="button">Ausrüstung prüfen</button></div>';
+          allItems.forEach(function (item) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn';
+            button.textContent = item.symbol + ' ' + item.label;
+            button.onclick = function () {
+              if (selectedItems.has(item.label)) {
+                selectedItems.delete(item.label);
+                button.classList.remove('selected');
+              } else {
+                selectedItems.add(item.label);
+                button.classList.add('selected');
+              }
+            };
+            body.querySelector('#runGear').appendChild(button);
+          });
+          body.querySelector('#checkRunGear').onclick = function () {
+            var selectionIsCorrect = selectedItems.size === essentials.length &&
+              essentials.every(function (item) { return selectedItems.has(item.label); });
+            if (selectionIsCorrect) win();
+            else wrong('Prüft noch einmal, ob alle Laufsachen dabei sind und keine Ablenkung.');
+          };
+        } else if (room.id === 6) {
+          var runWordsByLevel = [
+            ['LAUF'],
+            ['PACE'],
+            ['JOGGEN'],
+            ['MARATHON'],
+            ['LAUFSCHUH'],
+            ['INTERVALL'],
+            ['LAUFSTRECKE'],
+            ['HALBMARATHON'],
+            ['LAUFVERPFLEGUNG'],
+            ['LAUFSCHUHBINDUNG']
+          ];
+          var runWord = pickRandom(runWordsByLevel[difficultyLevel - 1], 1)[0];
+          var runLetters = shuffleCopy(runWord.split(''));
+          if (runLetters.join('') === runWord) runLetters = runLetters.slice(1).concat(runLetters[0]);
+          var runWordBuilt = [], runWordHistory = [];
+          body.innerHTML = '<div class="puz-desc">Entschlüsselt das Laufwort' +
+            (difficultyLevel <= 5 ? ' (Anfangsbuchstabe: <strong>' + runWord[0] + '</strong>)' : ' (ohne Buchstabenhilfe)') +
+            '!</div><div class="puz-grid" id="runWordSlots"></div><div class="puz-grid" id="runWordLetters"></div>' +
+            '<div class="puz-grid"><button class="puz-btn" id="undoRunWord" type="button">⌫ Zurück</button>' +
+            '<button class="puz-btn" id="resetRunWord" type="button">Neu starten</button></div>';
+          var runWordSlotWrap = body.querySelector('#runWordSlots');
+          var runWordLetterWrap = body.querySelector('#runWordLetters');
+          var runWordSlots = [], runWordButtons = [];
+          for (var runSlotIndex = 0; runSlotIndex < runWord.length; runSlotIndex++) {
+            var runSlot = document.createElement('div');
+            runSlot.className = 'word-slot';
+            runWordSlotWrap.appendChild(runSlot);
+            runWordSlots.push(runSlot);
+          }
+          runLetters.forEach(function (letter, letterIndex) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'book-btn'; button.textContent = letter;
+            button.onclick = function () {
+              if (button.disabled || runWordBuilt.length >= runWord.length) return;
+              button.disabled = true;
+              runWordSlots[runWordBuilt.length].textContent = letter;
+              runWordBuilt.push(letter);
+              runWordHistory.push(letterIndex);
+              if (runWordBuilt.length === runWord.length) {
+                if (runWordBuilt.join('') === runWord) win();
+                else {
+                  wrong('Das war nicht das gesuchte Laufwort.');
+                  setTimeout(resetRunWord, 700);
+                }
+              }
+            };
+            runWordLetterWrap.appendChild(button);
+            runWordButtons.push(button);
+          });
+          function resetRunWord() {
+            runWordBuilt = [];
+            runWordHistory = [];
+            runWordSlots.forEach(function (slot) { slot.textContent = ''; });
+            runWordButtons.forEach(function (button) { button.disabled = false; });
+          }
+          body.querySelector('#undoRunWord').onclick = function () {
+            if (!runWordHistory.length) return;
+            var lastLetterIndex = runWordHistory.pop();
+            runWordBuilt.pop();
+            runWordButtons[lastLetterIndex].disabled = false;
+            runWordSlots[runWordBuilt.length].textContent = '';
+          };
+          body.querySelector('#resetRunWord').onclick = resetRunWord;
+        } else if (room.id === 7) {
+          var intervalCount = 3 + difficultyLevel;
+          var intervals = [];
+          for (var intervalIndex = 0; intervalIndex < intervalCount; intervalIndex++) intervals.push(270 + intervalIndex * 15);
+          var slowToFast = intervals.slice().sort(function (a, b) { return b - a; });
+          var intervalStep = 0;
+          function formatPace(seconds) {
+            var minutes = Math.floor(seconds / 60);
+            var remainder = String(seconds % 60).padStart(2, '0');
+            return minutes + ':' + remainder + ' min/km';
+          }
+          body.innerHTML = '<div class="puz-desc">Tippt die ' + intervalCount + ' Tempointervalle vom <strong>langsamsten zum schnellsten</strong> an.</div><div class="puz-grid" id="runIntervals"></div>';
+          shuffleCopy(intervals).forEach(function (seconds) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn'; button.textContent = formatPace(seconds);
+            button.onclick = function () {
+              if (button.classList.contains('correct')) return;
+              if (seconds === slowToFast[intervalStep]) {
+                button.classList.add('correct');
+                intervalStep++;
+                if (intervalStep === intervalCount) win();
+              } else wrong('Ein langsameres Intervall kommt zuerst.');
+            };
+            body.querySelector('#runIntervals').appendChild(button);
+          });
+        } else if (room.id === 8) {
+          var segmentCount = 2 + Math.floor(difficultyLevel / 2);
+          var segmentPool = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10];
+          var segments = pickRandom(segmentPool, segmentCount);
+          var totalDistance = segments.reduce(function (total, distance) { return total + distance; }, 0);
+          var distanceChoices = shuffleCopy([
+            totalDistance - 1.5,
+            totalDistance - 1,
+            totalDistance - 0.5,
+            totalDistance,
+            totalDistance + 0.5,
+            totalDistance + 1,
+            totalDistance + 1.5
+          ]);
+          body.innerHTML = '<div class="puz-desc">Der Lauf besteht aus diesen Teilstrecken: <strong>' +
+            segments.map(function (distance) { return String(distance).replace('.', ',') + ' km'; }).join(' + ') +
+            '</strong>. Wie lang ist die Gesamtstrecke?</div><div class="puz-grid" id="runDistanceChoices"></div>';
+          distanceChoices.forEach(function (distance) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn';
+            button.textContent = String(distance).replace('.', ',') + ' km';
+            button.onclick = function () {
+              if (distance === totalDistance) win();
+              else wrong('Addiert alle Teilstrecken noch einmal.');
+            };
+            body.querySelector('#runDistanceChoices').appendChild(button);
+          });
+        } else if (room.id === 9) {
+          var routeMarkers = [
+            { symbol: '🔴', name: 'Rot' },
+            { symbol: '🔵', name: 'Blau' },
+            { symbol: '🟢', name: 'Grün' },
+            { symbol: '🟡', name: 'Gelb' }
+          ];
+          var markerCount = 3 + difficultyLevel;
+          var markerSequence = [];
+          for (var markerIndex = 0; markerIndex < markerCount; markerIndex++) {
+            markerSequence.push(Math.floor(Math.random() * routeMarkers.length));
+          }
+          var markerStep = 0, showingMarkers = false;
+          body.innerHTML = '<div class="puz-desc">Merkt euch die ' + markerCount + ' farbigen Streckenmarkierungen und tippt sie in derselben Reihenfolge an.</div>' +
+            '<div style="text-align:center;"><button class="puz-btn" id="showRunMarkers" type="button">Markierungen zeigen</button><div id="runMarkerHint" aria-live="polite">Tippt auf „Markierungen zeigen“.</div></div>' +
+            '<div class="puz-grid" id="runMarkerButtons"></div>';
+          var markerHint = body.querySelector('#runMarkerHint');
+          var markerButtons = routeMarkers.map(function (marker, index) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn'; button.textContent = marker.symbol + ' ' + marker.name;
+            button.disabled = true;
+            button.onclick = function () {
+              if (showingMarkers || button.disabled) return;
+              if (index !== markerSequence[markerStep]) {
+                markerStep = 0;
+                markerButtons.forEach(function (item) { item.disabled = true; });
+                markerHint.textContent = 'Markierung verpasst. Schaut euch die Folge erneut an.';
+                wrong('Das war nicht die nächste Markierung.');
+                return;
+              }
+              markerStep++;
+              if (markerStep === markerSequence.length) win();
+            };
+            body.querySelector('#runMarkerButtons').appendChild(button);
+            return button;
+          });
+          body.querySelector('#showRunMarkers').onclick = function () {
+            if (showingMarkers) return;
+            showingMarkers = true;
+            markerStep = 0;
+            markerButtons.forEach(function (button) { button.disabled = true; });
+            var shownMarker = 0;
+            function showNextMarker() {
+              if (shownMarker === markerSequence.length) {
+                showingMarkers = false;
+                markerHint.textContent = 'Jetzt die Markierungen nachlaufen!';
+                markerButtons.forEach(function (button) { button.disabled = false; });
+                return;
+              }
+              markerHint.textContent = routeMarkers[markerSequence[shownMarker]].symbol;
+              setTimeout(function () {
+                markerHint.textContent = '…';
+                shownMarker++;
+                setTimeout(showNextMarker, 180);
+              }, 420);
+            }
+            showNextMarker();
+          };
+        } else if (room.id === 10) {
+          var milestones = [];
+          for (var milestone = 1; milestone <= RUN_CHALLENGE_COUNT; milestone++) milestones.push(milestone * RUNS_PER_CHALLENGE);
+          var nextMilestone = 0;
+          body.innerHTML = '<div class="puz-desc">Ordnet alle <strong>' + RUN_CHALLENGE_COUNT + ' Laufziele von 5 bis 50 Runs</strong> aufsteigend an, damit die Ziellinie aufgeht!</div><div class="puz-grid" id="runMilestones"></div>';
+          shuffleCopy(milestones).forEach(function (runCount) {
+            var button = document.createElement('button');
+            button.type = 'button'; button.className = 'puz-btn'; button.textContent = runCount + ' Runs';
+            button.onclick = function () {
+              if (button.classList.contains('correct')) return;
+              if (runCount === milestones[nextMilestone]) {
+                button.classList.add('correct');
+                nextMilestone++;
+                if (nextMilestone === milestones.length) win();
+              } else wrong('Beginnt bei 5 Runs und geht Schritt für Schritt weiter.');
+            };
+            body.querySelector('#runMilestones').appendChild(button);
+          });
+        }
+      }
+
       function openPuzzle(room) {
+        if (is50RunsTheme && state.solved.has(room.id)) return;
         var modal = document.getElementById('puzzleModal');
         var title = document.getElementById('puzTitle');
         var body = document.getElementById('puzBody');
@@ -848,30 +1337,59 @@
         var assignedPlayer = getPuzzlePlayer(room);
         var difficultyLevel = assignedPlayer.difficultyLevel;
         fb.textContent = ''; fb.style.color = '#1e3f7a';
-        title.textContent = (is50RunsTheme ? '#50runs-Challenge · ' : '') +
-          'Raum ' + room.id + ': ' + room.name + ' – Zahl ' + room.id;
+        title.textContent = is50RunsTheme
+          ? '#50runs-Challenge · Raum ' + room.id + ': ' + RUN_CHALLENGES[room.id - 1].name
+          : 'Raum ' + room.id + ': ' + room.name + ' – Zahl ' + room.id;
         document.getElementById('puzAssignment').textContent =
           'Dieses Rätsel ist für ' + assignedPlayer.name + (is50RunsTheme ? ' · #50runs' : '') + ' · Level ' + difficultyLevel +
-          ' (' + DIFFICULTY_NAMES[difficultyLevel - 1] + ', ' + assignedPlayer.age + ' Jahre)';
+          ' (' + DIFFICULTY_NAMES[difficultyLevel - 1] + ')';
         body.innerHTML = '';
 
         function win() {
+          if (is50RunsTheme && state.solved.has(room.id)) return;
           playSuccessChord();
           fb.style.color = '#1e7a3b';
-          fb.textContent = 'Super gemacht! Zahl ' + room.id + ' gefunden! ✨';
+          var ordinal = PUZZLE_ORDINALS[room.id - 1];
+          if (is50RunsTheme) {
+            state.runsCollected++;
+            fb.textContent = 'Raum ' + state.runsCollected + ' geschafft: +' + RUNS_PER_CHALLENGE + ' Runs (' +
+              (state.runsCollected * RUNS_PER_CHALLENGE) + '/' + RUN_TOTAL + ')! 🏃';
+          } else {
+            fb.textContent = 'Super gemacht! Du bekommst die ' + ordinal + ' Glitzerzahl! ✨';
+          }
           state.solved.add(room.id);
           updateHud();
+          showRewardAnimation(is50RunsTheme
+            ? '🏃 +' + RUNS_PER_CHALLENGE + ' Runs · ' + (state.runsCollected * RUNS_PER_CHALLENGE) + '/' + RUN_TOTAL
+            : '✨ ' + ordinal + ' Glitzerzahl eingesammelt!');
           setTimeout(function () {
             modal.style.display = 'none';
-            if (room.id < 12) {
+            if (is50RunsTheme && state.runsCollected === RUN_CHALLENGE_COUNT) {
+              state.finaleShown = true;
+              showSceneTransition('50 Runs gesammelt!', 'Zehn Räume · jeweils 5 Runs', 'finale');
+              spawnFireworks(24);
               showDialogQueue(assignedPlayer.name, [
-                'Zahl ' + room.id + ' ist geschafft! Rechts ist eine leuchtende Tür aufgegangen.',
+                'Der zehnte Raum ist geschafft! Du hast alle ' + RUN_TOTAL + ' Runs gesammelt!',
+                'Zehn Räume mit jeweils 5 Runs ergeben zusammen 50 Runs. 🎉'
+              ]);
+            } else if (is50RunsTheme) {
+              showDialogQueue(assignedPlayer.name, [
+                'Raum ' + state.runsCollected + ' ist geschafft! +' + RUNS_PER_CHALLENGE + ' Runs: ' +
+                  (state.runsCollected * RUNS_PER_CHALLENGE) + ' von ' + RUN_TOTAL + '.',
+                'Rechts ist die Tür zum nächsten Lauf aufgegangen.'
+              ]);
+            } else if (room.id < 12) {
+              showDialogQueue(assignedPlayer.name, [
+                'Das ' + ordinal + ' Rätsel ist geschafft! Du bekommst die ' + ordinal + ' Glitzerzahl.',
+                'Rechts ist eine leuchtende Tür aufgegangen.',
                 'Geht mit der Familie zur Tür (oder tippt darauf), um in den nächsten Raum zu wechseln!'
               ]);
             } else {
               state.finaleShown = true;
-              spawnFireworks();
+              showSceneTransition('Alle Glitzerzahlen zurück!', 'Frohes neues Jahr!', 'finale');
+              spawnFireworks(24);
               showDialogQueue('Alle gemeinsam', [
+                'Das ' + ordinal + ' Rätsel ist geschafft! Ihr bekommt die ' + ordinal + ' Glitzerzahl.',
                 'Juhu! Alle 12 Glitzer-Zahlen sind zurück an der großen Silvester-Uhr!',
                 'Frohes neues Jahr! Genießt das ruhige Feuerwerk über unserer Villa!'
               ]);
@@ -885,16 +1403,22 @@
           fb.textContent = msg || 'Fast! Versuch es noch einmal.';
         }
 
-        if (room.id === 1) {
+        if (is50RunsTheme) {
+          open50RunsPuzzle(room, difficultyLevel, body, win, wrong);
+        } else if (room.id === 1) {
           var pillowPool = [
             { id: 'star', bg: '#d95b4c', sym: '★' },
             { id: 'moon', bg: '#4f86e0', sym: '☾' },
             { id: 'heart', bg: '#e6b235', sym: '♥' },
             { id: 'clover', bg: '#3e9b5b', sym: '♣' },
             { id: 'diamond', bg: '#8a55bd', sym: '♦' },
-            { id: 'snow', bg: '#2f8ea8', sym: '❄' }
+            { id: 'snow', bg: '#2f8ea8', sym: '❄' },
+            { id: 'bell', bg: '#bd6c38', sym: '♬' },
+            { id: 'crown', bg: '#b38c25', sym: '♛' },
+            { id: 'leaf', bg: '#53834b', sym: '✿' },
+            { id: 'comet', bg: '#4a659d', sym: '☄' }
           ];
-          var pairCount = Math.min(pillowPool.length, 1 + difficultyLevel);
+          var pairCount = Math.min(pillowPool.length, difficultyLevel);
           var pairs = pickRandom(pillowPool, pairCount);
           var deck = shuffleCopy(pairs.concat(pairs));
           body.innerHTML = '<div class="puz-desc">Deckt die Kissen auf und findet alle <strong>' + pairCount + ' gleichen Kissen-Pärchen</strong>!</div><div class="puz-grid" id="pg1"></div>';
@@ -930,7 +1454,7 @@
         } else if (room.id === 2) {
           var candleCount = 2 + difficultyLevel;
           var heights = makeDistinctHeights(candleCount);
-          var candleCols = pickRandom(['#d95b4c', '#4f86e0', '#e6b235', '#4ea854', '#9b6bd6', '#e07a5f', '#2f8ea8'], candleCount);
+          var candleCols = pickRandom(['#d95b4c', '#4f86e0', '#e6b235', '#4ea854', '#9b6bd6', '#e07a5f', '#2f8ea8', '#b94d72', '#537f76', '#bd7f36', '#7654a2', '#6888bb'], candleCount);
           var descending = Math.random() < 0.5;
           var targetOrder = heights.slice().sort(function (a, b) { return descending ? b - a : a - b; });
           var shuffledCandles = shuffleCopy(heights.map(function (ht, i) {
@@ -1012,7 +1536,7 @@
           ];
           var cycle = sets[Math.floor(Math.random() * sets.length)];
           var patternLength = 4 + difficultyLevel;
-          var missingCount = Math.min(3, 1 + Math.floor(difficultyLevel / 2));
+          var missingCount = Math.ceil(difficultyLevel / 2);
           var pattern = [], answers = [], slotVals = [];
           for (var symbolIndex = 0; symbolIndex < patternLength; symbolIndex++) {
             pattern.push(cycle[symbolIndex % cycle.length]);
@@ -1147,7 +1671,7 @@
             }
           };
         } else if (room.id === 5) {
-          var toyPool = ['🧸', '🚀', '⚽', '🚗', '🚂', '🎲', '🪁'];
+          var toyPool = ['🧸', '🚀', '⚽', '🚗', '🚂', '🎲', '🪁', '🪀', '🛹', '🧩', '🎯'];
           var toyCount = 1 + difficultyLevel;
           var toys = pickRandom(toyPool, toyCount);
           var chosen = null, done = 0;
@@ -1179,11 +1703,19 @@
             p5S.appendChild(box);
           });
         } else if (room.id === 6) {
-          // KORRIGIERTES RÄTSEL 6: Garantiert gemischte Startreihenfolge, Zurück-Button, automatischer Reset nach Fehlversuch
-          var words = ['JAHR', 'FEST', 'STERN', 'KERZE', 'FEIER', 'GLANZ', 'SILVESTER', 'JAHRESZEIT', 'JAHRESWECHSEL'];
-          var maxWordLength = difficultyLevel === 5 ? 14 : 4 + difficultyLevel * 2;
-          var availableWords = words.filter(function (candidate) { return candidate.length <= maxWordLength; });
-          var word = availableWords[Math.floor(Math.random() * availableWords.length)];
+          var wordsByLevel = [
+            ['JAHR', 'FEST'],
+            ['STERN', 'KERZE', 'FEIER', 'GLANZ'],
+            ['WINTER', 'RAKETE', 'SILBER'],
+            ['NEUJAHR', 'RAKETEN', 'GESCHENK'],
+            ['SILVESTER', 'JAHRESUHR', 'FEUERWERK'],
+            ['WUNDERKERZE'],
+            ['NEUJAHRSLAUF'],
+            ['JAHRESWECHSEL'],
+            ['SILVESTERABEND'],
+            ['NEUJAHRSVORSATZ']
+          ];
+          var word = pickRandom(wordsByLevel[difficultyLevel - 1], 1)[0];
           var letters = shuffleCopy(word.split(''));
           if (letters.join('') === word) letters = letters.slice(1).concat(letters[0]);
 
@@ -1191,7 +1723,8 @@
           var history = [];
 
           body.innerHTML =
-            '<div class="puz-desc">Sortiert die Buchstaben-Bücher zum geheimen Silvester-Wort (Anfangsbuchstabe: <strong>' + word[0] + '</strong>)!</div>' +
+            '<div class="puz-desc">Sortiert die Buchstaben-Bücher zum geheimen Silvester-Wort' +
+              (difficultyLevel <= 5 ? ' (Anfangsbuchstabe: <strong>' + word[0] + '</strong>)' : ' (ohne Anfangsbuchstaben-Hilfe)') + '!</div>' +
             '<div class="puz-grid" id="p6Slots"></div>' +
             '<div class="puz-grid" id="p6Books"></div>' +
             '<div style="text-align:center;display:flex;gap:10px;justify-content:center;">' +
@@ -1319,7 +1852,7 @@
             area.appendChild(b);
           });
         } else if (room.id === 9) {
-          var botPool = ['🌻', '🌷', '🍀', '🌵', '🌹', '🌸', '🪻'];
+          var botPool = ['🌻', '🌷', '🍀', '🌵', '🌹', '🌸', '🪻', '🌼', '🌱', '🪷', '🌿'];
           var pairCount = 1 + difficultyLevel;
           var bots = pickRandom(botPool, pairCount);
           var bDeck = shuffleCopy(bots.concat(bots));
@@ -1347,7 +1880,7 @@
             pg9.appendChild(b);
           });
         } else if (room.id === 10) {
-          var count = Math.min(10, 2 + difficultyLevel * 2);
+          var count = 2 + difficultyLevel * 2;
           var marked = new Set();
           body.innerHTML = '<div class="puz-desc">Streiche oder tippe über jeden Stern am Nachthimmel, um ihn zu zählen. Wie viele Sterne leuchten?</div>' +
             '<div id="starSky"></div>' +
@@ -1360,10 +1893,12 @@
             counter.textContent = 'Markierte Sterne: ' + marked.size;
             playTone(580 + marked.size * 42, 0.09, 'triangle', 0.06);
           }
-          var baseCoords = [
-            [12, 26], [26, 62], [40, 22], [54, 58], [68, 28],
-            [82, 64], [20, 80], [48, 82], [74, 80], [88, 28]
-          ];
+          var baseCoords = [];
+          for (var rowIndex = 0; rowIndex < 4; rowIndex++) {
+            for (var columnIndex = 0; columnIndex < 7; columnIndex++) {
+              baseCoords.push([9 + columnIndex * 13, 14 + rowIndex * 24]);
+            }
+          }
           var coords = shuffleCopy(baseCoords).slice(0, count).map(function (pos) {
             var jx = Math.max(8, Math.min(92, pos[0] + (Math.random() * 10 - 5)));
             var jy = Math.max(16, Math.min(86, pos[1] + (Math.random() * 10 - 5)));
@@ -1385,9 +1920,10 @@
           });
           window.addEventListener('pointerup', function () { swiping = false; });
           var choiceSet = new Set([count]);
-          [5, 6, 7, 8, 9, 10, 11, 12].forEach(function (cand) {
-            if (choiceSet.size < 6 && Math.abs(cand - count) <= 3) choiceSet.add(cand);
-          });
+          for (var countOffset = -3; countOffset <= 3; countOffset++) {
+            var candidateCount = count + countOffset;
+            if (candidateCount >= 1 && candidateCount <= baseCoords.length) choiceSet.add(candidateCount);
+          }
           var pad = body.querySelector('#starPad');
           shuffleCopy(Array.from(choiceSet)).forEach(function (val) {
             var b = document.createElement('button');
@@ -1400,9 +1936,12 @@
             { a: '#4f86e0', b: '#f5cb42', ans: 'Grün', col: '#4ea854' },
             { a: '#d95b4c', b: '#f5cb42', ans: 'Orange', col: '#ff9f1c' },
             { a: '#4f86e0', b: '#d95b4c', ans: 'Lila', col: '#8a55bd' },
-            { a: '#d95b4c', b: '#ffffff', ans: 'Rosa', col: '#f28bb2' }
+            { a: '#d95b4c', b: '#ffffff', ans: 'Rosa', col: '#f28bb2' },
+            { a: '#4f86e0', b: '#ffffff', ans: 'Hellblau', col: '#9bc6ec' },
+            { a: '#f5cb42', b: '#ffffff', ans: 'Hellgelb', col: '#fff0a8' },
+            { a: '#30251f', b: '#ffffff', ans: 'Grau', col: '#89847e' }
           ];
-          var mixCount = 1 + Math.floor((difficultyLevel + 1) / 2);
+          var mixCount = Math.min(allMixes.length, 2 + Math.ceil(difficultyLevel / 2));
           var mixes = pickRandom(allMixes, mixCount);
           var mi = 0;
           function renderMix() {
@@ -1415,7 +1954,9 @@
               '<div class="puz-grid" id="p11Opts"></div>';
             var opts = shuffleCopy([
               { n: 'Grün', c: '#4ea854' }, { n: 'Orange', c: '#ff9f1c' },
-              { n: 'Lila', c: '#8a55bd' }, { n: 'Rosa', c: '#f28bb2' }
+              { n: 'Lila', c: '#8a55bd' }, { n: 'Rosa', c: '#f28bb2' },
+              { n: 'Hellblau', c: '#9bc6ec' }, { n: 'Hellgelb', c: '#fff0a8' },
+              { n: 'Grau', c: '#89847e' }
             ]);
             opts.forEach(function (o) {
               var b = document.createElement('button');
@@ -1434,22 +1975,25 @@
           }
           renderMix();
         } else if (room.id === 12) {
-          var modeIdx = difficultyLevel === 1
-            ? 0
-            : (difficultyLevel < 4 ? Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2));
-          var clockSequence, promptHtml;
-          if (modeIdx === 0) {
-            clockSequence = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-            promptHtml = 'Tippt die Zahlen von <strong>1 bis 12</strong> der Reihe nach auf der großen Silvester-Uhr an!';
-          } else if (modeIdx === 1) {
-            clockSequence = [2, 4, 6, 8, 10, 12, 1, 3, 5, 7, 9, 11];
-            promptHtml = 'Finale-Folge: Erst alle <strong>geraden Zahlen (2, 4, 6, 8, 10, 12)</strong>, dann alle <strong>ungeraden (1, 3, 5, 7, 9, 11)</strong>!';
-          } else {
-            clockSequence = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
-            promptHtml = 'Countdown-Finale: Tippt die Zahlen <strong>rückwärts von 12 bis 1</strong> auf der Silvester-Uhr an!';
-          }
+          var clockPatterns = [
+            { sequence: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], prompt: 'Tippt die Zahlen von <strong>1 bis 12</strong> der Reihe nach an.' },
+            { sequence: [1, 3, 5, 7, 9, 11, 2, 4, 6, 8, 10, 12], prompt: 'Tippt zuerst alle <strong>ungeraden</strong>, dann alle <strong>geraden Zahlen</strong> an.' },
+            { sequence: [2, 4, 6, 8, 10, 12, 1, 3, 5, 7, 9, 11], prompt: 'Tippt zuerst alle <strong>geraden</strong>, dann alle <strong>ungeraden Zahlen</strong> an.' },
+            { sequence: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], prompt: 'Tippt die Zahlen <strong>rückwärts von 12 bis 1</strong> an.' },
+            { sequence: [2, 3, 5, 7, 11, 1, 4, 6, 8, 9, 10, 12], prompt: 'Tippt zuerst die <strong>Primzahlen</strong> in aufsteigender Reihenfolge, danach die übrigen Zahlen.' },
+            { sequence: [1, 12, 2, 11, 3, 10, 4, 9, 5, 8, 6, 7], prompt: 'Geht im <strong>Zickzack von außen nach innen</strong>: größte, kleinste, zweitgrößte, zweitkleinste …' },
+            { sequence: [3, 6, 9, 12, 1, 2, 4, 5, 7, 8, 10, 11], prompt: 'Tippt zuerst die <strong>Vielfachen von 3</strong> an, danach die übrigen Zahlen aufsteigend.' },
+            { sequence: [12, 1, 10, 3, 8, 5, 6, 7, 4, 9, 2, 11], prompt: 'Tippt abwechselnd die <strong>geraden Zahlen rückwärts</strong> und die <strong>ungeraden vorwärts</strong> an.' },
+            { sequence: [1, 5, 9, 2, 6, 10, 3, 7, 11, 4, 8, 12], prompt: 'Geht in <strong>Vierergruppen</strong>: zuerst 1, 5, 9, dann 2, 6, 10 und so weiter.' },
+            { sequence: [7, 1, 8, 2, 9, 3, 10, 4, 11, 5, 12, 6], prompt: 'Tippt die Zahlen aus den beiden Hälften <strong>abwechselnd</strong> an: zuerst 7, dann 1.' }
+          ];
+          var clockPattern = clockPatterns[difficultyLevel - 1];
+          var clockSequence = clockPattern.sequence;
+          var promptHtml = clockPattern.prompt;
+          var showNextNumber = difficultyLevel < 6;
           body.innerHTML = '<div class="puz-desc">' + promptHtml + '</div>' +
-            '<div style="text-align:center;font-weight:900;color:#b87c10;margin-bottom:4px;" id="clkNext">Nächste Zahl: ' + clockSequence[0] + '</div>' +
+            '<div style="text-align:center;font-weight:900;color:#b87c10;margin-bottom:4px;" id="clkNext">' +
+              (showNextNumber ? 'Nächste Zahl: ' + clockSequence[0] : 'Noch ' + clockSequence.length + ' Zahlen') + '</div>' +
             '<div class="clock-face" id="clkFace"></div>';
           var face = body.querySelector('#clkFace'), stepIdx = 0;
           for (var h = 1; h <= 12; h++) {
@@ -1466,12 +2010,14 @@
                   btn.classList.add('placed'); playTone(400 + num * 42, 0.12, 'triangle', 0.07);
                   stepIdx++;
                   if (stepIdx < clockSequence.length) {
-                    body.querySelector('#clkNext').textContent = 'Nächste Zahl: ' + clockSequence[stepIdx];
+                    body.querySelector('#clkNext').textContent = showNextNumber
+                      ? 'Nächste Zahl: ' + clockSequence[stepIdx]
+                      : 'Noch ' + (clockSequence.length - stepIdx) + ' Zahlen';
                   } else {
                     body.querySelector('#clkNext').textContent = 'Prosit Neujahr! ✨';
                     win();
                   }
-                } else wrong('Jetzt ist die Zahl ' + expected + ' dran.');
+                } else wrong(showNextNumber ? 'Jetzt ist die Zahl ' + expected + ' dran.' : 'Das war nicht die nächste Zahl in der Reihenfolge.');
               };
               face.appendChild(btn);
             })(h);
@@ -1484,26 +2030,43 @@
       function updateHud() {
         var r = ROOMS[state.roomIdx];
         document.getElementById('roomLabel').textContent = r.id + '. ' + r.name;
-        document.getElementById('clockCount').textContent = '✨ ' + state.solved.size + ' / 12 Zahlen';
+        document.getElementById('clockCount').textContent = is50RunsTheme
+          ? '🏃 ' + (state.runsCollected * RUNS_PER_CHALLENGE) + ' / ' + RUN_TOTAL + ' Runs'
+          : '✨ ' + state.solved.size + ' / 12 Zahlen';
         document.getElementById('runSeedLabel').textContent = is50RunsTheme
-          ? '🏃 #50runs · Level 5'
+          ? '🏃 #50runs · Level 10'
           : '🎲 Runde #' + state.runSeed;
       }
 
       function enterRoom(idx) {
+        var previousRoomIdx = state.roomIdx;
         state.roomIdx = idx;
         state.playerX = 0.24; state.playerY = 0.68;
         state.targetX = 0.24; state.targetY = 0.68;
         updateHud();
         var r = ROOMS[idx];
+        if (state.started && previousRoomIdx !== idx) {
+          showSceneTransition(
+            is50RunsTheme ? 'Raum ' + (idx + 1) : (idx + 1) + '. ' + r.name,
+            is50RunsTheme ? RUN_CHALLENGES[idx].name : 'Ein neuer Raum wartet!',
+            'room-changing'
+          );
+        }
         if (!state.solved.has(r.id)) {
           var assignedPlayer = getPuzzlePlayer(r);
-          showDialogQueue(assignedPlayer.name, [assignedPlayer.name + ' ist mit dem Rätsel an der Reihe. ' + r.intro]);
+          var intro = is50RunsTheme
+            ? 'Raum ' + r.id + ' von ' + RUN_CHALLENGE_COUNT + ': ' + RUN_CHALLENGES[r.id - 1].intro
+            : assignedPlayer.name + ' ist mit dem Rätsel an der Reihe. ' + r.intro;
+          showDialogQueue(assignedPlayer.name, [intro]);
         }
       }
 
-      function spawnFireworks() {
-        for (var i = 0; i < 6; i++) {
+      function spawnFireworks(count) {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          state.fireworks = [];
+          return;
+        }
+        for (var i = 0; i < (count || 6); i++) {
           state.fireworks.push({
             x: viewW * (0.18 + Math.random() * 0.64),
             y: viewH * (0.14 + Math.random() * 0.34),
@@ -1516,7 +2079,9 @@
       function drawRoomExit(ts) {
         var room = ROOMS[state.roomIdx];
         if (!state.solved.has(room.id)) return;
-        var isLast = state.roomIdx === ROOMS.length - 1;
+        var isLast = is50RunsTheme
+          ? state.roomIdx === RUN_CHALLENGE_COUNT - 1
+          : state.roomIdx === ROOMS.length - 1;
         var x = viewW * exitZone.x, y = viewH * exitZone.y;
         var pulse = 1 + Math.sin(ts / 220) * 0.08;
 
@@ -1544,15 +2109,21 @@
         var room = ROOMS[state.roomIdx];
         if (!state.solved.has(room.id)) return;
         if (Math.hypot(state.playerX - exitZone.x, state.playerY - exitZone.y) < exitZone.radius) {
-          if (state.roomIdx < ROOMS.length - 1) {
+          var lastRoomIndex = is50RunsTheme ? RUN_CHALLENGE_COUNT - 1 : ROOMS.length - 1;
+          if (state.roomIdx < lastRoomIndex) {
             playTone(660, 0.14, 'triangle', 0.07);
             enterRoom(state.roomIdx + 1);
           } else if (!state.finaleShown) {
-            state.finaleShown = true; spawnFireworks();
-            showDialogQueue('Alle gemeinsam', [
-              'Alle 12 Türen sind offen und die große Silvester-Uhr leuchtet!',
-              'Frohes neues Jahr!'
-            ]);
+            state.finaleShown = true;
+            showSceneTransition(
+              is50RunsTheme ? '50 Runs gesammelt!' : 'Alle Glitzerzahlen zurück!',
+              is50RunsTheme ? 'Zehn Räume · jeweils 5 Runs' : 'Frohes neues Jahr!',
+              'finale'
+            );
+            spawnFireworks(24);
+            showDialogQueue(is50RunsTheme ? players[0].name : 'Alle gemeinsam', is50RunsTheme
+              ? ['Alle ' + RUN_TOTAL + ' Runs sind gesammelt! 🎉']
+              : ['Alle 12 Türen sind offen und die große Silvester-Uhr leuchtet!', 'Frohes neues Jahr!']);
           }
         }
       }
@@ -1633,7 +2204,6 @@
             ctx.globalAlpha = 1;
           });
           state.fireworks = state.fireworks.filter(function (f) { return f.t < 1.6; });
-          if (state.fireworks.length < 3 && state.solved.size === 12) spawnFireworks();
         }
       }
 
@@ -1653,7 +2223,6 @@
             gender: card.querySelector('[data-player-gender]').value,
             outfit: card.querySelector('[data-player-outfit]').value,
             hair: card.querySelector('[data-player-hair]').value,
-            hairLength: card.querySelector('[data-player-hair-length]').value,
             hairColor: card.querySelector('[data-player-hair-color]').value,
             beard: card.querySelector('[data-player-beard]').value,
             glasses: card.querySelector('[data-player-glasses]').value
@@ -1673,17 +2242,12 @@
                 return '<option value="' + hair.value + '">' + hair.name + '</option>';
               }).join('') +
             '</select></label>' +
-            '<label>Haarlänge<select data-player-hair-length>' +
-              HAIR_LENGTHS.map(function (length) {
-                return '<option value="' + length.value + '">' + length.name + '</option>';
-              }).join('') +
-            '</select></label>' +
             '<label>Haarfarbe<select data-player-hair-color>' +
               HAIR_COLORS.map(function (color) {
                 return '<option value="' + color.value + '">' + color.name + '</option>';
               }).join('') +
             '</select></label>' +
-            '<label>Bart<select data-player-beard><option value="auto">Passend zum Geschlecht</option><option value="no">Kein Bart</option><option value="yes">Mit Bart</option></select></label>' +
+            '<label>Bart<select data-player-beard><option value="no">Kein Bart</option><option value="auto">Passend zum Geschlecht</option><option value="yes">Mit Bart</option></select></label>' +
             '<label>Brille<select data-player-glasses><option value="no">Keine Brille</option><option value="yes">Mit Brille</option></select></label>' +
             '<label>Outfit<select data-player-outfit>' +
               OUTFITS.map(function (outfit, outfitIdx) {
@@ -1698,7 +2262,6 @@
             card.querySelector('[data-player-gender]').value = previous[i].gender;
             card.querySelector('[data-player-outfit]').value = previous[i].outfit;
             card.querySelector('[data-player-hair]').value = previous[i].hair;
-            card.querySelector('[data-player-hair-length]').value = previous[i].hairLength;
             card.querySelector('[data-player-hair-color]').value = previous[i].hairColor;
             card.querySelector('[data-player-beard]').value = previous[i].beard;
             card.querySelector('[data-player-glasses]').value = previous[i].glasses;
@@ -1729,7 +2292,7 @@
           return;
         }
         var level = getDifficultyLevel(age);
-        hint.textContent = 'Rätsel-Level ' + level + ' von 5: ' + DIFFICULTY_NAMES[level - 1];
+        hint.textContent = 'Rätsel-Level ' + level + ' von 10: ' + DIFFICULTY_NAMES[level - 1];
       }
 
       function updateSetupStep() {
@@ -1784,7 +2347,7 @@
           updateSetupStep();
           return;
         }
-        var hairColors = ['#56352f', '#49312c', '#8a4d3b', '#98583c', '#69483d', '#79523f'];
+        var defaultHairColor = '#49312c';
         var skinColors = ['#efc2a5', '#e6b594', '#f2c5a4', '#d69b79', '#eab993', '#c98769'];
         var configuredPlayers = [];
         for (var i = 0; i < cards.length; i++) {
@@ -1796,16 +2359,15 @@
           var gender = card.querySelector('[data-player-gender]').value;
           var outfit = OUTFITS[Number(card.querySelector('[data-player-outfit]').value)];
           var selectedHair = card.querySelector('[data-player-hair]').value;
-          var selectedHairLength = card.querySelector('[data-player-hair-length]').value;
           var selectedHairColor = card.querySelector('[data-player-hair-color]').value;
           var beardChoice = card.querySelector('[data-player-beard]').value;
           var glasses = card.querySelector('[data-player-glasses]').value === 'yes';
           var hair = selectedHair === 'auto'
-            ? (gender === 'weiblich' ? 'shoulder' : (gender === 'männlich' ? 'short' : 'neutral'))
+            ? (gender === 'weiblich' ? 'shoulder' : 'short')
             : selectedHair;
-          var hairLength = selectedHairLength === 'auto'
-            ? (hair === 'shoulder' || hair === 'bob' || hair === 'bun' ? 'medium' : 'short')
-            : selectedHairLength;
+          var hairLength = selectedHair === 'auto'
+            ? (gender === 'weiblich' ? 'long' : 'short')
+            : (hair === 'shoulder' || hair === 'bob' || hair === 'bun' ? 'medium' : 'short');
           configuredPlayers.push({
             id: 'player-' + (i + 1),
             name: name,
@@ -1827,7 +2389,7 @@
               pants: outfit.pants,
               kind: gender === 'weiblich' && isChild ? 'skirt' : outfit.kind
             },
-            hairColor: selectedHairColor === 'auto' ? hairColors[i % hairColors.length] : selectedHairColor,
+            hairColor: selectedHairColor === 'auto' ? defaultHairColor : selectedHairColor,
             skin: skinColors[i % skinColors.length],
             style: 'adult'
           });
@@ -1836,7 +2398,7 @@
           configuredPlayers[0].name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === 'rene';
         if (is50RunsTheme) {
           configuredPlayers[0].isRunner = true;
-          configuredPlayers[0].difficultyLevel = 5;
+          configuredPlayers[0].difficultyLevel = 10;
           configuredPlayers[0].shirt = '#a4cf2a';
           configuredPlayers[0].pants = '#075878';
           var runnerOutfitKind = configuredPlayers[0].outfit.kind === 'skirt' ? 'skirt' : 'running';
@@ -1849,17 +2411,34 @@
         }
         players = configuredPlayers;
         appEl.classList.toggle('theme-50runs', is50RunsTheme);
+        document.title = is50RunsTheme
+          ? '#50runs-Laufroute – Die große Villa'
+          : 'Die Suche nach den 12 Glitzer-Zahlen – Die große Villa';
         var ov = document.getElementById('startOverlay');
         if (ov) { ov.style.display = 'none'; ov.style.pointerEvents = 'none'; }
         state.started = true;
+        state.solved.clear();
+        state.runsCollected = 0;
+        state.fireworks = [];
+        state.finaleShown = false;
         state.runSeed = 1 + Math.floor(Math.random() * 999);
         try { initAudio(); } catch (e) {}
         updateHud();
+        showSceneTransition(
+          is50RunsTheme ? '#50runs-Laufroute' : 'Willkommen in der Villa',
+          is50RunsTheme ? 'Die #50runs-Challenge beginnt!' : 'Die Suche nach den Glitzer-Zahlen beginnt!',
+          'story-opening'
+        );
+        var dialogBox = document.getElementById('dialogBox');
+        dialogBox.classList.remove('story-opening');
+        void dialogBox.offsetWidth;
+        dialogBox.classList.add('story-opening');
+        setTimeout(function () { dialogBox.classList.remove('story-opening'); }, 850);
         var openingLines = is50RunsTheme
           ? [
-            'Überraschung! Das #50runs-Easteregg ist aktiv: René läuft die Villa auf Level 5.',
+            'Überraschung! Das #50runs-Easteregg ist aktiv: ' + players[0].name + ' sammelt in zehn Räumen jeweils 5 Runs.',
             'Die Challenge erinnert an Bewegung, Motivation und gemeinsam Gutes tun. Dieses Spiel speichert keine echten Laufeinheiten.',
-            'Mach dich bereit für die schwierigsten Rätsel und das 50runs-Lauf-Thema!'
+            'Mach dich bereit für zehn laufbezogene Rätsel und insgesamt 50 Runs!'
           ]
           : [
           'Hallo ihr Lieben! Bald beginnt das neue Jahr, aber unserer großen Silvester-Uhr fehlen alle 12 Glitzer-Zahlen!',
@@ -1891,11 +2470,19 @@
       });
       document.getElementById('btnMap').addEventListener('click', function () {
         var grid = document.getElementById('mapGrid'); grid.innerHTML = '';
-        ROOMS.forEach(function (r, i) {
+        document.querySelector('#mapModal .modal-head h2').textContent = is50RunsTheme
+          ? '🏃 #50runs-Laufroute (10 Räume)'
+          : '🗺️ Die große Silvester-Villa (12 Räume)';
+        var mapRooms = is50RunsTheme ? ROOMS.slice(0, RUN_CHALLENGE_COUNT) : ROOMS;
+        mapRooms.forEach(function (r, i) {
           var t = document.createElement('button'); t.type = 'button';
           t.className = 'map-tile' + (state.solved.has(r.id) ? ' done' : '') + (i === state.roomIdx ? ' current' : '');
           t.innerHTML = r.id + '. ' + r.name + '<br><small>' + (state.solved.has(r.id) ? '✓ Gelöst' : 'Offen') + '</small>';
-          t.onclick = function () { document.getElementById('mapModal').style.display = 'none'; enterRoom(i); };
+          t.onclick = function () {
+            if (is50RunsTheme && i > state.roomIdx) return;
+            document.getElementById('mapModal').style.display = 'none';
+            enterRoom(i);
+          };
           grid.appendChild(t);
         });
         document.getElementById('mapModal').style.display = 'flex';

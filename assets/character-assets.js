@@ -13,16 +13,18 @@
 
         c.fillStyle = 'rgba(25,18,24,0.28)'; c.fillRect(-12, 18, 24, 4);
         var stride = Math.round((step || 0) * 2);
+        var legLength = member.isRunner ? 12 : 9;
+        var shoeY = member.isRunner ? 21 : 18;
         var backLegX = sideFacing ? -4 : -8 - stride;
         var frontLegX = sideFacing ? 0 : 2 + stride;
         c.fillStyle = '#302a32';
-        c.fillRect(backLegX - 1, 15, 7, 5); c.fillRect(frontLegX + 1, 15, 7, 5);
+        c.fillRect(backLegX - 1, shoeY - 3, 7, 5); c.fillRect(frontLegX + 1, shoeY - 3, 7, 5);
         c.fillStyle = member.pants;
-        c.fillRect(backLegX, sideFacing ? 8 : 7, 6, 9); c.fillRect(frontLegX, 7, 6, 9);
+        c.fillRect(backLegX, sideFacing ? 8 : 7, 6, legLength); c.fillRect(frontLegX, 7, 6, legLength);
         c.fillStyle = 'rgba(255,255,255,0.24)';
         c.fillRect(backLegX + 1, 9, 2, 5); c.fillRect(frontLegX + 1, 8, 2, 5);
         c.fillStyle = member.isRunner ? '#a4cf2a' : '#30251f';
-        c.fillRect(backLegX - 1, 18, 7, 2); c.fillRect(frontLegX + 1, 18, 7, 2);
+        c.fillRect(backLegX - 1, shoeY, 7, 2); c.fillRect(frontLegX + 1, shoeY, 7, 2);
 
         c.fillStyle = '#392c29'; c.fillRect(sideFacing ? -9 : -11, -9, sideFacing ? 18 : 22, 19);
         c.fillStyle = member.shirt; c.fillRect(sideFacing ? -7 : -9, -7, sideFacing ? 14 : 18, 15);
