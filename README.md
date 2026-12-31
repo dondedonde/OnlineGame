@@ -1,4 +1,4 @@
-# OnlineGame
+# OnlineGame von DondeDonde
 
 Ein browserbasiertes HTML5-Spiel. Zum lokalen Testen `index.html` in einem Browser öffnen.
 
