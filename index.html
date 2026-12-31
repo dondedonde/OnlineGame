@@ -764,7 +764,6 @@
         { name: 'Grüner Overall', shirt: '#4ea854', pants: '#3f6349', kind: 'overalls' }
       ];
       var HAIRSTYLES = [
-        { value: 'auto', name: 'Passend zum Geschlecht' },
         { value: 'short', name: 'Kurz' },
         { value: 'shoulder', name: 'Schulterlang' },
         { value: 'bob', name: 'Bob' },
@@ -2372,12 +2371,8 @@
           var selectedHairColor = card.querySelector('[data-player-hair-color]').value;
           var beardChoice = card.querySelector('[data-player-beard]').value;
           var glasses = card.querySelector('[data-player-glasses]').value === 'yes';
-          var hair = selectedHair === 'auto'
-            ? (gender === 'weiblich' ? 'shoulder' : 'short')
-            : selectedHair;
-          var hairLength = selectedHair === 'auto'
-            ? (gender === 'weiblich' ? 'long' : 'short')
-            : (hair === 'shoulder' || hair === 'bob' || hair === 'bun' ? 'medium' : 'short');
+          var hair = selectedHair;
+          var hairLength = hair === 'shoulder' || hair === 'bob' || hair === 'bun' ? 'medium' : 'short';
           configuredPlayers.push({
             id: 'player-' + (i + 1),
             name: name,
