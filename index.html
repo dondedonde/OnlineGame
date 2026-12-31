@@ -1044,7 +1044,7 @@
             { label: 'Geradeaus', symbol: '⬆️' },
             { label: 'Wenden', symbol: '⬇️' }
           ];
-          var routeLength = 3 + difficultyLevel;
+          var routeLength = Math.min(8, 3 + difficultyLevel);
           var route = [];
           for (var routeIndex = 0; routeIndex < routeLength; routeIndex++) {
             route.push(Math.floor(Math.random() * directions.length));
