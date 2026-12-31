@@ -785,7 +785,11 @@
       var setupStep = -1;
 
       function getDifficultyLevel(age) {
-        return Math.min(10, Math.floor(age / 10) + 1);
+        return Math.min(10, Math.floor(age / 5) + 1);
+      }
+
+      function getPuzzleDifficultyLevel(playerLevel) {
+        return is50RunsTheme ? 10 : Math.min(playerLevel, DIFFICULTY_NAMES.length - 1);
       }
 
       function getPuzzlePlayer(room) {
@@ -1335,14 +1339,18 @@
         var body = document.getElementById('puzBody');
         var fb = document.getElementById('puzFeedback');
         var assignedPlayer = getPuzzlePlayer(room);
-        var difficultyLevel = assignedPlayer.difficultyLevel;
+        var playerLevel = assignedPlayer.difficultyLevel;
+        var difficultyLevel = getPuzzleDifficultyLevel(playerLevel);
         fb.textContent = ''; fb.style.color = '#1e3f7a';
         title.textContent = is50RunsTheme
           ? '#50runs-Challenge · Raum ' + room.id + ': ' + RUN_CHALLENGES[room.id - 1].name
           : 'Raum ' + room.id + ': ' + room.name + ' – Zahl ' + room.id;
+        var levelLabel = 'Level ' + playerLevel + ' (' + DIFFICULTY_NAMES[playerLevel - 1] + ')';
+        if (playerLevel !== difficultyLevel) {
+          levelLabel += ' · Rätsel-Level ' + difficultyLevel + ' (' + DIFFICULTY_NAMES[difficultyLevel - 1] + ')';
+        }
         document.getElementById('puzAssignment').textContent =
-          'Dieses Rätsel ist für ' + assignedPlayer.name + (is50RunsTheme ? ' · #50runs' : '') + ' · Level ' + difficultyLevel +
-          ' (' + DIFFICULTY_NAMES[difficultyLevel - 1] + ')';
+          'Dieses Rätsel ist für ' + assignedPlayer.name + (is50RunsTheme ? ' · #50runs' : '') + ' · ' + levelLabel;
         body.innerHTML = '';
 
         function win() {
@@ -2292,7 +2300,9 @@
           return;
         }
         var level = getDifficultyLevel(age);
-        hint.textContent = 'Rätsel-Level ' + level + ' von 10: ' + DIFFICULTY_NAMES[level - 1];
+        hint.textContent = level === 10
+          ? 'Spieler-Level 10 von 10: normale Rätsel auf Level 9 begrenzt; Level 10 nur im Easteregg.'
+          : 'Spieler-Level ' + level + ' von 10: ' + DIFFICULTY_NAMES[level - 1];
       }
 
       function updateSetupStep() {
