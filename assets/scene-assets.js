@@ -7,6 +7,7 @@
   var use50RunsTheme = false;
   var useRobotTheme = false;
   var useStarWarsTheme = false;
+  var useSpaceTheme = false;
 
       function drawPixelFurniture(x, y, w, h, top, edge) {
         ctx.fillStyle = 'rgba(25,18,24,0.28)'; ctx.fillRect(x + 5, y + h - 1, w, 8);
@@ -309,7 +310,7 @@
       }
 
       function drawRoomProps(r) {
-        if (useStarWarsTheme) return;
+        if (useStarWarsTheme || useSpaceTheme) return;
         var left = viewW * 0.18, right = viewW * 0.82, y = viewH * 0.68;
         if ([1, 2, 4, 6, 7, 12].indexOf(r.id) !== -1) {
           var seatColor = r.id === 2 ? '#a34a3a' : (r.id === 6 ? '#3e6e4a' : '#76513b');
@@ -513,30 +514,271 @@
         }
       }
 
-      function drawPixelRoom(r, ts) {
-        var wallH = viewH * 0.20;
-        ctx.fillStyle = useRobotTheme ? '#586d78' : useStarWarsTheme ? '#111b2b' : r.floor;
-        ctx.fillRect(0, 0, viewW, viewH);
-        var floorStep = r.id === 3 || r.id === 8 ? 40 : 48;
-        for (var ty = wallH; ty < viewH; ty += 32) {
-          var offset = Math.floor((ty - wallH) / 32) % 2 ? floorStep / 2 : 0;
-          for (var tx = -offset; tx < viewW; tx += floorStep) {
-            ctx.fillStyle = useStarWarsTheme ? 'rgba(128,181,226,0.09)' : 'rgba(255,255,255,0.055)';
-            ctx.fillRect(tx + 2, ty + 2, floorStep - 4, 28);
-            ctx.fillStyle = useStarWarsTheme ? 'rgba(4,10,22,0.42)' : 'rgba(20,16,28,0.12)';
-            ctx.fillRect(tx, ty + 30, floorStep, 2);
-            ctx.fillStyle = 'rgba(54,34,24,0.12)';
-            ctx.fillRect(tx + 8, ty + 10, 15, 2);
-            ctx.fillRect(tx + 29, ty + 21, 11, 2);
-            ctx.fillStyle = 'rgba(255,255,255,0.07)';
-            ctx.fillRect(tx + 5, ty + 6, 2, 7); ctx.fillRect(tx + 34, ty + 17, 2, 7);
-            ctx.fillStyle = 'rgba(40,28,20,0.1)';
-            ctx.fillRect(tx + 17, ty + 26, 12, 2);
+      function drawSpacePlanet(x, y, radius, color, ringed) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(86,204,255,0.12)';
+        ctx.beginPath(); ctx.arc(x, y, radius * 1.35, 0, Math.PI * 2); ctx.fill();
+        if (ringed) {
+          ctx.strokeStyle = '#d7bd86'; ctx.lineWidth = Math.max(2, radius * 0.13);
+          ctx.beginPath(); ctx.ellipse(x, y, radius * 1.5, radius * 0.45, -0.25, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath(); ctx.ellipse(x - radius * 0.28, y - radius * 0.3, radius * 0.3, radius * 0.16, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(19,35,55,0.25)';
+        ctx.beginPath(); ctx.ellipse(x + radius * 0.25, y + radius * 0.32, radius * 0.42, radius * 0.12, -0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSpaceRocket(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(10,18,30,0.3)'; ctx.fillRect(-28, 73, 56, 8);
+        ctx.fillStyle = '#e6edf2';
+        ctx.beginPath(); ctx.moveTo(0, -74); ctx.lineTo(22, -35); ctx.lineTo(19, 47); ctx.lineTo(-19, 47); ctx.lineTo(-22, -35); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#df7657'; ctx.beginPath(); ctx.moveTo(0, -74); ctx.lineTo(22, -35); ctx.lineTo(-22, -35); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#567e9d'; ctx.fillRect(-17, -29, 34, 8);
+        ctx.fillStyle = '#a4dff0'; ctx.beginPath(); ctx.arc(0, -11, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#48728e'; ctx.fillRect(-16, 8, 32, 7);
+        ctx.fillStyle = '#df7657';
+        ctx.beginPath(); ctx.moveTo(-19, 25); ctx.lineTo(-38, 55); ctx.lineTo(-18, 48); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(19, 25); ctx.lineTo(38, 55); ctx.lineTo(18, 48); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f3c95a'; ctx.beginPath(); ctx.moveTo(-12, 47); ctx.lineTo(0, 76 + Math.sin(Date.now() / 120) * 3); ctx.lineTo(12, 47); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff0a1'; ctx.beginPath(); ctx.moveTo(-6, 48); ctx.lineTo(0, 65 + Math.sin(Date.now() / 120) * 2); ctx.lineTo(6, 48); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTelescope(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.strokeStyle = '#e6edf2'; ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.moveTo(-37, -31); ctx.lineTo(28, -58); ctx.stroke();
+        ctx.strokeStyle = '#81d9ef'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(-27, -35); ctx.lineTo(25, -56); ctx.stroke();
+        ctx.fillStyle = '#df7657'; ctx.fillRect(19, -65, 16, 15);
+        ctx.strokeStyle = '#8799a6'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-4, -26); ctx.lineTo(-26, 22); ctx.moveTo(-4, -26); ctx.lineTo(20, 22);
+        ctx.moveTo(-5, -24); ctx.lineTo(-4, 24); ctx.stroke();
+        ctx.fillStyle = '#52697d'; ctx.fillRect(-32, 20, 56, 6);
+        ctx.restore();
+      }
+
+      function drawSpaceRoomProps(r, ts) {
+        var cx = viewW * 0.5, y = viewH * 0.39;
+        if (r.id === 1) {
+          drawPixelFurniture(viewW * 0.14, y + 49, 80, 66, '#66798a', '#35495c');
+          drawPixelFurniture(viewW * 0.76, y + 48, 80, 66, '#66798a', '#35495c');
+          drawSpaceRocket(cx, y + 58, 0.92);
+          drawSpacePlanet(viewW * 0.2, y + 22, 18, '#bd8b69', false);
+        } else if (r.id === 2) {
+          drawPixelFurniture(cx - 147, y + 45, 294, 44, '#4b657d', '#263c52');
+          for (var tank = 0; tank < 5; tank++) {
+            var tankX = cx - 118 + tank * 56;
+            ctx.fillStyle = '#e6edf2'; ctx.fillRect(tankX, y + 9 + tank % 2 * 7, 27, 38 + tank % 2 * 7);
+            ctx.fillStyle = '#84d8e9'; ctx.fillRect(tankX + 5, y + 17 + tank % 2 * 7, 17, 7);
+            ctx.fillStyle = '#df7657'; ctx.fillRect(tankX + 9, y + 5 + tank % 2 * 7, 9, 5);
+            ctx.fillStyle = '#536b7d'; ctx.fillRect(tankX + 4, y + 47 + tank % 2 * 7, 19, 5);
+          }
+          ctx.fillStyle = '#f3c95a'; ctx.fillRect(cx - 134, y + 99, 268, 4);
+        } else if (r.id === 3) {
+          drawPixelTable(cx - 150, y + 49, 300, 50, '#607284');
+          for (var ration = 0; ration < 5; ration++) {
+            var rationX = cx - 115 + ration * 54;
+            ctx.fillStyle = ['#d98d58', '#7bb69b', '#c4a4d6', '#e3c36c', '#7dc9dd'][ration];
+            ctx.fillRect(rationX, y + 17, 32, 28);
+            ctx.fillStyle = '#eef4f7'; ctx.fillRect(rationX + 5, y + 22, 22, 4);
+            ctx.fillRect(rationX + 8, y + 31, 16, 3);
+          }
+          drawSpacePlanet(viewW * 0.16, y + 14, 17, '#7ab2c6', true);
+        } else if (r.id === 4) {
+          drawPixelTable(cx - 162, y + 37, 324, 76, '#344c68');
+          ctx.fillStyle = '#0c1a2e'; ctx.fillRect(cx - 141, y + 49, 282, 50);
+          ctx.strokeStyle = '#5dd7f1'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx - 116, y + 84); ctx.lineTo(cx - 62, y + 62); ctx.lineTo(cx - 12, y + 84); ctx.lineTo(cx + 46, y + 58); ctx.lineTo(cx + 103, y + 81); ctx.stroke();
+          [[-116, 84], [-62, 62], [-12, 84], [46, 58], [103, 81]].forEach(function (point, i) {
+            ctx.fillStyle = i % 2 ? '#f3c95a' : '#f1f8ff';
+            ctx.beginPath(); ctx.arc(cx + point[0], y + point[1], 4, 0, Math.PI * 2); ctx.fill();
+          });
+        } else if (r.id === 5) {
+          drawPixelFurniture(viewW * 0.13, y + 40, 84, 78, '#546c83', '#2d4258');
+          drawPixelFurniture(viewW * 0.78, y + 40, 84, 78, '#546c83', '#2d4258');
+          drawSpaceRocket(cx, y + 54, 1.1);
+          ctx.fillStyle = '#8edcf0'; ctx.fillRect(cx - 115, y + 115, 230, 5);
+          for (var part = 0; part < 6; part++) {
+            ctx.fillStyle = part % 2 ? '#e6edf2' : '#df7657';
+            ctx.fillRect(cx - 90 + part * 36, y + 103, 20, 11);
+          }
+        } else if (r.id === 6) {
+          drawPixelShelf(viewW * 0.1, y + 4, 100, 145);
+          drawPixelShelf(viewW * 0.8, y + 4, 100, 145);
+          drawPixelTable(cx - 94, y + 65, 188, 44, '#3f5975');
+          drawSpacePlanet(cx, y + 56, 21, '#6d99bc', true);
+          ctx.fillStyle = '#edf5fa'; ctx.fillRect(cx - 56, y + 115, 38, 25);
+          ctx.fillStyle = '#83cde1'; ctx.fillRect(cx - 49, y + 120, 24, 4);
+        } else if (r.id === 7) {
+          drawPixelTable(cx - 138, y + 59, 276, 45, '#53697d');
+          drawTelescope(cx + 3, y + 35, 1.03);
+          drawPixelFurniture(viewW * 0.14, y + 39, 68, 61, '#40586e', '#24394d');
+          ctx.fillStyle = '#102339'; ctx.fillRect(viewW * 0.15, y + 48, 52, 33);
+          ctx.fillStyle = '#55d7f0'; ctx.fillRect(viewW * 0.17, y + 58, 7, 5);
+          ctx.fillStyle = '#f3c95a'; ctx.fillRect(viewW * 0.2, y + 71, 23, 3);
+        } else if (r.id === 8) {
+          drawPixelFurniture(cx - 165, y + 23, 330, 88, '#354b63', '#1d3046');
+          ctx.fillStyle = '#07172b'; ctx.fillRect(cx - 150, y + 35, 300, 64);
+          drawSpacePlanet(cx - 77, y + 66, 19, '#80b6c8', false);
+          drawSpacePlanet(cx + 1, y + 62, 29, '#d3a36a', true);
+          drawSpacePlanet(cx + 91, y + 70, 23, '#9a82bd', false);
+          ctx.fillStyle = '#e7f2fa'; ctx.fillRect(cx - 133, y + 38, 6, 6);
+          ctx.fillStyle = '#f3c95a'; ctx.fillRect(cx + 122, y + 85, 7, 7);
+        } else if (r.id === 9) {
+          drawSpacePlanet(viewW * 0.22, y + 49, 22, '#9a805e', false);
+          drawSpacePlanet(viewW * 0.78, y + 46, 17, '#78b6bb', true);
+          drawPixelPlant(viewW * 0.18, y + 126);
+          drawPixelPlant(viewW * 0.82, y + 125);
+          drawPixelTable(cx - 70, y + 72, 140, 43, '#52687b');
+          for (var rock = 0; rock < 4; rock++) {
+            ctx.fillStyle = ['#9b795c', '#6c8290', '#baa37c', '#718b99'][rock];
+            ctx.beginPath(); ctx.arc(cx - 47 + rock * 31, y + 88 - (rock % 2) * 10, 9 + rock % 3 * 3, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (r.id === 10) {
+          drawPixelFurniture(cx - 174, y + 16, 348, 112, '#364b62', '#1e3348');
+          ctx.fillStyle = '#07172b'; ctx.fillRect(cx - 159, y + 27, 318, 87);
+          drawTelescope(cx + 6, y + 105, 0.78);
+          ctx.fillStyle = '#e8f4ff';
+          for (var star = 0; star < 21; star++) {
+            var starX = cx - 145 + (star * 67) % 290;
+            var starY = y + 34 + (star * 37) % 73;
+            ctx.fillRect(starX, starY, star % 5 === 0 ? 4 : 2, star % 5 === 0 ? 4 : 2);
+          }
+          drawSpacePlanet(viewW * 0.19, y + 8, 16, '#759cb5', true);
+        } else if (r.id === 11) {
+          drawPixelTable(cx - 150, y + 54, 300, 58, '#52677b');
+          ['#ef8dac', '#74d5f1', '#b69bef', '#f3c95a', '#7de0b0'].forEach(function (color, i) {
+            ctx.fillStyle = '#edf3f7'; ctx.fillRect(cx - 115 + i * 53, y + 19, 31, 35);
+            ctx.fillStyle = color; ctx.beginPath(); ctx.arc(cx - 100 + i * 53, y + 34, 10 + Math.sin(ts / 300 + i) * 1.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(cx - 104 + i * 53, y + 28, 6, 3);
+          });
+          drawTelescope(viewW * 0.18, y + 117, 0.56);
+        } else if (r.id === 12) {
+          drawPixelFurniture(cx - 164, y + 25, 328, 102, '#3e536a', '#1c3046');
+          ctx.fillStyle = '#08182b'; ctx.fillRect(cx - 147, y + 37, 294, 76);
+          drawSpacePlanet(cx - 75, y + 78, 20, '#83b9cd', true);
+          drawSpacePlanet(cx + 87, y + 67, 13, '#ca9d6b', false);
+          drawSpaceRocket(cx, y + 75, 0.44);
+          for (var control = 0; control < 5; control++) {
+            ctx.fillStyle = control % 2 ? '#72d9ef' : '#e5a56e';
+            ctx.fillRect(cx - 120 + control * 24, y + 120, 12, 4);
           }
         }
-        ctx.fillStyle = useRobotTheme ? '#263b49' : useStarWarsTheme ? '#091326' : r.wall;
+      }
+
+      function drawCargoCrate(x, y, body, trim) {
+        ctx.fillStyle = 'rgba(10,18,30,0.3)'; ctx.fillRect(x - 24, y + 2, 48, 6);
+        ctx.fillStyle = '#172535'; ctx.fillRect(x - 22, y - 28, 44, 30);
+        ctx.fillStyle = body; ctx.fillRect(x - 19, y - 26, 38, 24);
+        ctx.fillStyle = trim;
+        ctx.fillRect(x - 19, y - 26, 38, 3); ctx.fillRect(x - 19, y - 5, 38, 3);
+        ctx.fillRect(x - 4, y - 23, 8, 18);
+        ctx.fillStyle = 'rgba(255,255,255,0.3)';
+        ctx.fillRect(x - 16, y - 21, 3, 10); ctx.fillRect(x + 13, y - 21, 3, 10);
+        ctx.fillStyle = '#d7e3ea';
+        ctx.fillRect(x - 16, y - 24, 3, 3); ctx.fillRect(x + 13, y - 24, 3, 3);
+        ctx.fillRect(x - 16, y - 7, 3, 3); ctx.fillRect(x + 13, y - 7, 3, 3);
+      }
+
+      function drawOxygenCanister(x, y, color) {
+        ctx.fillStyle = 'rgba(10,18,30,0.25)'; ctx.fillRect(x - 10, y + 2, 22, 5);
+        ctx.fillStyle = '#25394d'; ctx.fillRect(x - 8, y - 27, 16, 29);
+        ctx.fillStyle = color; ctx.fillRect(x - 6, y - 24, 12, 21);
+        ctx.fillStyle = '#dfeaf0'; ctx.fillRect(x - 4, y - 28, 8, 4);
+        ctx.fillStyle = '#68d7e9'; ctx.fillRect(x - 3, y - 18, 6, 6);
+        ctx.fillStyle = '#f3c95a'; ctx.fillRect(x - 2, y - 9, 4, 3);
+      }
+
+      function drawChargingDock(x, y, accent) {
+        ctx.fillStyle = 'rgba(10,18,30,0.3)'; ctx.fillRect(x - 27, y + 3, 54, 6);
+        ctx.fillStyle = '#182a3a'; ctx.fillRect(x - 25, y - 15, 50, 18);
+        ctx.fillStyle = '#354e61'; ctx.fillRect(x - 21, y - 12, 42, 12);
+        ctx.fillStyle = accent; ctx.fillRect(x - 15, y - 7, 30, 3);
+        ctx.fillStyle = '#9eeaf0'; ctx.fillRect(x - 19, y - 11, 4, 4); ctx.fillRect(x + 15, y - 11, 4, 4);
+        ctx.fillStyle = '#f3c95a'; ctx.fillRect(x - 3, y - 2, 6, 3);
+      }
+
+      function drawRunningCone(x, y) {
+        ctx.fillStyle = 'rgba(25,18,24,0.25)'; ctx.fillRect(x - 10, y + 2, 22, 5);
+        ctx.fillStyle = '#d9533f';
+        ctx.beginPath(); ctx.moveTo(x, y - 27); ctx.lineTo(x + 10, y); ctx.lineTo(x - 10, y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f4f5ed'; ctx.fillRect(x - 6, y - 12, 12, 4);
+        ctx.fillStyle = '#075878'; ctx.fillRect(x - 12, y, 24, 4);
+      }
+
+      function drawThemeAccentProps(r, ts) {
+        var left = viewW * 0.09, right = viewW * 0.91, y = viewH * 0.82;
+        if (useSpaceTheme) {
+          drawCargoCrate(left, y, '#465c70', '#73d9ed');
+          drawCargoCrate(right, y, '#465c70', '#73d9ed');
+          drawOxygenCanister(left + 34, y, '#e1eaf0');
+          drawOxygenCanister(right - 34, y, '#e1eaf0');
+        } else if (useStarWarsTheme) {
+          drawCargoCrate(left, y, '#554c3c', '#d2ad60');
+          drawCargoCrate(right, y, '#554c3c', '#d2ad60');
+          drawHolocron(left + 35, y - 27, 9);
+          drawHolocron(right - 35, y - 27, 9);
+        } else if (useRobotTheme) {
+          drawChargingDock(left, y, '#59d8dc');
+          drawChargingDock(right, y, '#59d8dc');
+          ctx.fillStyle = '#8df7e5';
+          ctx.fillRect(left - 4, y - 20, 8, 3); ctx.fillRect(right - 4, y - 20, 8, 3);
+        } else if (use50RunsTheme) {
+          drawRunningCone(left, y);
+          drawRunningCone(right, y);
+          drawRunWaterStation(viewW * 0.5, y - 1);
+        } else {
+          drawPixelTable(left - 20, y - 4, 40, 21, '#8a6347');
+          drawPixelTable(right - 20, y - 4, 40, 21, '#8a6347');
+          ctx.fillStyle = '#4c3b32'; ctx.fillRect(left - 4, y - 30, 8, 25);
+          ctx.fillRect(right - 4, y - 30, 8, 25);
+          ctx.fillStyle = '#f3d28a'; ctx.fillRect(left - 10, y - 37, 20, 8);
+          ctx.fillRect(right - 10, y - 37, 20, 8);
+          ctx.fillStyle = '#fff0bd'; ctx.fillRect(left - 5, y - 35, 10, 4);
+          ctx.fillRect(right - 5, y - 35, 10, 4);
+        }
+      }
+
+      function drawPixelRoom(r, ts) {
+        var wallH = viewH * 0.20;
+        ctx.fillStyle = useRobotTheme ? '#586d78' : (useStarWarsTheme || useSpaceTheme) ? '#111b2b' : r.floor;
+        ctx.fillRect(0, 0, viewW, viewH);
+        var floorStep = useSpaceTheme ? 96 : (r.id === 3 || r.id === 8 ? 40 : 48);
+        var floorRowHeight = useSpaceTheme ? 48 : 32;
+        for (var ty = wallH; ty < viewH; ty += floorRowHeight) {
+          var offset = useSpaceTheme ? 0 : (Math.floor((ty - wallH) / floorRowHeight) % 2 ? floorStep / 2 : 0);
+          for (var tx = -offset; tx < viewW; tx += floorStep) {
+            ctx.fillStyle = (useStarWarsTheme || useSpaceTheme) ? 'rgba(128,181,226,0.09)' : 'rgba(255,255,255,0.055)';
+            ctx.fillRect(tx + 2, ty + 2, floorStep - 4, floorRowHeight - 4);
+            if (useSpaceTheme) {
+              ctx.strokeStyle = 'rgba(133,179,213,0.18)'; ctx.lineWidth = 1;
+              ctx.strokeRect(tx + 3, ty + 3, floorStep - 6, floorRowHeight - 6);
+              ctx.fillStyle = 'rgba(102,215,241,0.42)';
+              ctx.fillRect(tx + 7, ty + 5, 3, 2);
+              ctx.fillRect(tx + floorStep - 11, ty + floorRowHeight - 9, 3, 2);
+            } else {
+              ctx.fillStyle = (useStarWarsTheme ? 'rgba(4,10,22,0.42)' : 'rgba(20,16,28,0.12)');
+              ctx.fillRect(tx, ty + floorRowHeight - 2, floorStep, 2);
+              ctx.fillStyle = 'rgba(54,34,24,0.12)';
+              ctx.fillRect(tx + 8, ty + 10, 15, 2);
+              ctx.fillRect(tx + 29, ty + 21, 11, 2);
+              ctx.fillStyle = 'rgba(255,255,255,0.07)';
+              ctx.fillRect(tx + 5, ty + 6, 2, 7); ctx.fillRect(tx + 34, ty + 17, 2, 7);
+              ctx.fillStyle = 'rgba(40,28,20,0.1)';
+              ctx.fillRect(tx + 17, ty + 26, 12, 2);
+            }
+          }
+        }
+        ctx.fillStyle = useRobotTheme ? '#263b49' : (useStarWarsTheme || useSpaceTheme) ? '#091326' : r.wall;
         ctx.fillRect(0, 0, viewW, wallH);
-        ctx.fillStyle = useStarWarsTheme ? 'rgba(132,172,219,0.08)' : 'rgba(255,255,255,0.09)';
+        ctx.fillStyle = (useStarWarsTheme || useSpaceTheme) ? 'rgba(132,172,219,0.08)' : 'rgba(255,255,255,0.09)';
         for (var panel = 0; panel < viewW; panel += 96) ctx.fillRect(panel + 4, 18, 82, wallH - 30);
         if (useRobotTheme) {
           ctx.fillStyle = '#59d8dc';
@@ -548,22 +790,51 @@
             ctx.fillRect(viewW * 0.9 - light * 12, wallH * 0.4, 6, 6);
           }
           ctx.globalAlpha = 1;
-        } else if (useStarWarsTheme) {
+        } else if (useStarWarsTheme || useSpaceTheme) {
           ctx.fillStyle = '#243750';
           ctx.fillRect(viewW * 0.07, wallH * 0.73, viewW * 0.86, 7);
           ctx.fillStyle = '#70cfff';
-          for (var consoleLight = 0; consoleLight < 12; consoleLight++) {
+          for (var consoleLight = 0; consoleLight < (useSpaceTheme ? 16 : 12); consoleLight++) {
             ctx.globalAlpha = 0.62 + Math.sin(ts / 240 + consoleLight) * 0.3;
             ctx.fillRect(viewW * 0.09 + consoleLight * viewW * 0.069, wallH * 0.74, 6, 4);
           }
           ctx.globalAlpha = 1;
         }
-        ctx.fillStyle = useStarWarsTheme ? '#26354a' : '#34251f';
+        ctx.fillStyle = (useStarWarsTheme || useSpaceTheme) ? '#26354a' : '#34251f';
         ctx.fillRect(0, wallH - 9, viewW, 13);
-        ctx.fillStyle = useStarWarsTheme ? '#51647b' : '#9b7048';
+        ctx.fillStyle = (useStarWarsTheme || useSpaceTheme) ? '#51647b' : '#9b7048';
         ctx.fillRect(0, wallH + 4, viewW, 7);
 
-        if (useStarWarsTheme) {
+        if (useSpaceTheme) {
+          for (var spaceStar = 0; spaceStar < 46; spaceStar++) {
+            var spaceX = ((spaceStar * 89 + r.id * 37) % 991) / 991 * viewW;
+            var spaceY = ((spaceStar * 47 + r.id * 19) % 193) / 193 * (wallH * 0.86);
+            ctx.fillStyle = spaceStar % 6 === 0 ? '#f3d982' : '#cbe9ff';
+            ctx.fillRect(spaceX, spaceY, spaceStar % 6 === 0 ? 3 : 2, spaceStar % 6 === 0 ? 3 : 2);
+          }
+          [viewW * 0.17, viewW * 0.83].forEach(function (wx, windowIndex) {
+            ctx.fillStyle = '#425b73'; ctx.fillRect(wx - 52, 18, 104, 72);
+            ctx.fillStyle = '#07172b'; ctx.fillRect(wx - 45, 25, 90, 58);
+            for (var vistaStar = 0; vistaStar < 9; vistaStar++) {
+              ctx.fillStyle = vistaStar % 3 === 0 ? '#f3d982' : '#d6efff';
+              ctx.fillRect(wx - 38 + (vistaStar * 19 + windowIndex * 13 + r.id * 7) % 76,
+                31 + (vistaStar * 13 + r.id * 5) % 46, 2, 2);
+            }
+            if (r.id === 8 || r.id === 10) {
+              drawSpacePlanet(wx + (windowIndex ? 8 : -8), 57, r.id === 8 ? 15 : 12,
+                windowIndex ? '#7cb6c5' : '#bb9271', windowIndex === 0);
+            } else if (r.id === 9) {
+              ctx.fillStyle = '#486e4e'; ctx.fillRect(wx - 39, 61, 78, 20);
+              ctx.fillStyle = '#8da56a'; ctx.fillRect(wx - 31, 51, 9, 20);
+              ctx.fillRect(wx - 4, 45, 10, 26); ctx.fillRect(wx + 22, 53, 8, 18);
+            } else if (r.id === 1 || r.id === 5) {
+              drawSpaceRocket(wx, 55, 0.2);
+            }
+            ctx.strokeStyle = '#91a5b6'; ctx.lineWidth = 4;
+            ctx.strokeRect(wx - 49, 21, 98, 65);
+            ctx.fillStyle = '#52697d'; ctx.fillRect(wx - 52, 85, 104, 5);
+          });
+        } else if (useStarWarsTheme) {
           [viewW * 0.17, viewW * 0.83].forEach(function (wx, windowIndex) {
             ctx.fillStyle = '#28384d'; ctx.fillRect(wx - 49, 20, 98, 69);
             ctx.fillStyle = r.id === 9 ? '#234338' : r.id === 10 ? '#322935' : '#101d36';
@@ -623,9 +894,9 @@
         }
 
         var rugX = viewW * 0.29, rugY = viewH * 0.46, rugW = viewW * 0.42, rugH = viewH * 0.25;
-        ctx.fillStyle = useRobotTheme ? '#182c37' : useStarWarsTheme ? '#26364a' : '#49362e';
+        ctx.fillStyle = useRobotTheme ? '#182c37' : (useStarWarsTheme || useSpaceTheme) ? '#26364a' : '#49362e';
         ctx.fillRect(rugX, rugY, rugW, rugH);
-        ctx.fillStyle = useRobotTheme ? '#3c7880' : useStarWarsTheme ? '#334963' : r.rug;
+        ctx.fillStyle = useRobotTheme ? '#3c7880' : (useStarWarsTheme || useSpaceTheme) ? '#334963' : r.rug;
         ctx.fillRect(rugX + 5, rugY + 5, rugW - 10, rugH - 10);
         if (use50RunsTheme) {
           ctx.fillStyle = '#f4f5ed';
@@ -639,7 +910,7 @@
             ctx.fillRect(rugX + 12 + finish * ((rugW - 24) / 14), rugY + rugH - 10, 8, 7);
           }
         }
-        if (useStarWarsTheme) {
+        if (useStarWarsTheme || useSpaceTheme) {
           ctx.strokeStyle = '#6dcfff'; ctx.lineWidth = 3;
           ctx.strokeRect(rugX + 16, rugY + 16, rugW - 32, rugH - 32);
           ctx.fillStyle = 'rgba(109,207,255,0.55)';
@@ -671,7 +942,9 @@
         }
 
         var cx = viewW * 0.5, py = viewH * 0.32;
-        if (useStarWarsTheme) {
+        if (useSpaceTheme) {
+          drawSpaceRoomProps(r, ts);
+        } else if (useStarWarsTheme) {
           drawStarWarsRoomProps(r, ts);
         } else if (r.id === 1) {
           drawPixelFurniture(cx - 152, py, 304, 78, '#b4443e', '#71312f');
@@ -820,22 +1093,24 @@
             drawRunFoodTable(viewW * 0.20, viewH * 0.58);
           }
         }
-        if (!useStarWarsTheme) drawPixelPlant(viewW * 0.12, viewH * 0.53);
+        if (!useStarWarsTheme && !useSpaceTheme) drawPixelPlant(viewW * 0.12, viewH * 0.53);
         if (useRobotTheme) drawRobotVisitors(ts, r.id);
         if (use50RunsTheme) {
           ctx.fillStyle = 'rgba(7,88,120,0.08)';
           ctx.fillRect(0, 0, viewW, viewH);
         }
+        drawThemeAccentProps(r, ts);
       }
 
   global.GameSceneAssets = {
-    drawPixelRoom: function (canvasContext, width, height, room, time, themed, robotThemed, starWarsThemed) {
+    drawPixelRoom: function (canvasContext, width, height, room, time, themed, robotThemed, starWarsThemed, spaceThemed) {
       ctx = canvasContext;
       viewW = width;
       viewH = height;
       use50RunsTheme = themed;
       useRobotTheme = robotThemed;
       useStarWarsTheme = starWarsThemed;
+      useSpaceTheme = spaceThemed;
       drawPixelRoom(room, time);
     }
   };
