@@ -6,6 +6,7 @@
   var viewH;
   var use50RunsTheme = false;
   var useRobotTheme = false;
+  var useStarWarsTheme = false;
 
       function drawPixelFurniture(x, y, w, h, top, edge) {
         ctx.fillStyle = 'rgba(25,18,24,0.28)'; ctx.fillRect(x + 5, y + h - 1, w, 8);
@@ -308,6 +309,7 @@
       }
 
       function drawRoomProps(r) {
+        if (useStarWarsTheme) return;
         var left = viewW * 0.18, right = viewW * 0.82, y = viewH * 0.68;
         if ([1, 2, 4, 6, 7, 12].indexOf(r.id) !== -1) {
           var seatColor = r.id === 2 ? '#a34a3a' : (r.id === 6 ? '#3e6e4a' : '#76513b');
@@ -346,16 +348,182 @@
         }
       }
 
+      function drawAstromech(x, y, scale, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(10,15,26,0.3)'; ctx.fillRect(-23, 14, 48, 7);
+        ctx.fillStyle = '#243247'; ctx.fillRect(-21, -4, 42, 22);
+        ctx.fillStyle = color; ctx.fillRect(-18, -2, 36, 17);
+        ctx.fillStyle = '#14243d'; ctx.fillRect(-13, -20, 26, 18);
+        ctx.fillStyle = '#c9d8e8'; ctx.fillRect(-10, -17, 20, 13);
+        ctx.fillStyle = '#70cfff'; ctx.fillRect(-6, -14, 5, 5); ctx.fillRect(3, -14, 4, 4);
+        ctx.fillStyle = '#526b8a'; ctx.fillRect(-26, 2, 7, 11); ctx.fillRect(19, 2, 7, 11);
+        ctx.fillStyle = '#f3c95a'; ctx.fillRect(-13, 2, 6, 5); ctx.fillRect(7, 6, 7, 4);
+        ctx.fillStyle = '#243247'; ctx.fillRect(-13, 17, 8, 5); ctx.fillRect(5, 17, 8, 5);
+        ctx.restore();
+      }
+
+      function drawStarfighter(x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = 'rgba(10,15,26,0.35)'; ctx.fillRect(-76, 24, 152, 9);
+        ctx.fillStyle = '#71859c';
+        ctx.beginPath();
+        ctx.moveTo(-68, -7); ctx.lineTo(-27, -15); ctx.lineTo(-11, -7);
+        ctx.lineTo(57, -26); ctx.lineTo(67, -19); ctx.lineTo(22, 0);
+        ctx.lineTo(67, 19); ctx.lineTo(57, 26); ctx.lineTo(-11, 7);
+        ctx.lineTo(-27, 15); ctx.lineTo(-68, 7); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#b9cad9';
+        ctx.beginPath();
+        ctx.moveTo(-46, -5); ctx.lineTo(-18, -11); ctx.lineTo(44, -14);
+        ctx.lineTo(59, -8); ctx.lineTo(17, 0); ctx.lineTo(59, 8);
+        ctx.lineTo(44, 14); ctx.lineTo(-18, 11); ctx.lineTo(-46, 5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#29466b'; ctx.fillRect(-11, -8, 24, 16);
+        ctx.fillStyle = '#77d9ff'; ctx.fillRect(-6, -6, 13, 7);
+        ctx.fillStyle = '#f3c95a'; ctx.fillRect(-68, -6, 4, 3); ctx.fillRect(-68, 3, 4, 3);
+        ctx.restore();
+      }
+
+      function drawHolocron(x, y, size) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = '#67cfff';
+        ctx.beginPath(); ctx.arc(x, y, size * 1.25, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#294a7d';
+        ctx.beginPath();
+        ctx.moveTo(x, y - size); ctx.lineTo(x + size, y - size * 0.35);
+        ctx.lineTo(x + size, y + size * 0.55); ctx.lineTo(x, y + size);
+        ctx.lineTo(x - size, y + size * 0.55); ctx.lineTo(x - size, y - size * 0.35);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#78dcff';
+        ctx.beginPath();
+        ctx.moveTo(x, y - size * 0.68); ctx.lineTo(x + size * 0.68, y - size * 0.25);
+        ctx.lineTo(x + size * 0.68, y + size * 0.38); ctx.lineTo(x, y + size * 0.7);
+        ctx.lineTo(x - size * 0.68, y + size * 0.38); ctx.lineTo(x - size * 0.68, y - size * 0.25);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e8fbff'; ctx.fillRect(x - 2, y - size * 0.35, 4, size * 0.7);
+        ctx.restore();
+      }
+
+      function drawStarWarsRoomProps(r, ts) {
+        var cx = viewW * 0.5, cy = viewH * 0.39;
+        if (r.id === 1) {
+          drawPixelFurniture(viewW * 0.15, cy + 12, 92, 70, '#8b5b39', '#473325');
+          ctx.fillStyle = '#d5a35d'; ctx.fillRect(viewW * 0.17, cy + 23, 24, 9);
+          ctx.fillStyle = '#6e492f'; ctx.fillRect(viewW * 0.2, cy + 30, 8, 18);
+          drawStarfighter(cx, cy + 58, 1.05);
+          drawAstromech(viewW * 0.81, cy + 76, 0.82, '#d8b56c');
+        } else if (r.id === 2) {
+          drawPixelFurniture(cx - 126, cy + 40, 252, 42, '#374c69', '#1a2940');
+          ctx.fillStyle = '#70cfff'; ctx.fillRect(cx - 102, cy + 50, 6, 22);
+          ctx.fillStyle = '#ff625f'; ctx.fillRect(cx - 47, cy + 43, 6, 29);
+          ctx.fillStyle = '#62f2a7'; ctx.fillRect(cx + 10, cy + 48, 6, 24);
+          ctx.fillStyle = '#f3c95a'; ctx.fillRect(cx + 66, cy + 45, 6, 27);
+          drawPixelChair(viewW * 0.21, cy + 88, '#586d91');
+          drawPixelChair(viewW * 0.79, cy + 88, '#586d91');
+          ctx.fillStyle = '#1b2a42'; ctx.fillRect(cx - 44, cy + 2, 88, 26);
+          ctx.strokeStyle = '#70cfff'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(cx, cy + 13, 19 + Math.sin(ts / 280) * 2, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#eef8ff'; ctx.fillRect(cx - 3, cy + 10, 6, 6);
+        } else if (r.id === 3) {
+          drawPixelTable(cx - 151, cy + 42, 302, 47, '#754b3a');
+          drawPixelChair(viewW * 0.27, cy + 104, '#7b5263');
+          drawPixelChair(viewW * 0.5, cy + 104, '#7b5263');
+          drawPixelChair(viewW * 0.73, cy + 104, '#7b5263');
+          ['#55d8ff', '#d988ff', '#ffc95a', '#f36b64', '#8de5a0'].forEach(function (color, i) {
+            ctx.fillStyle = '#26344b'; ctx.fillRect(cx - 104 + i * 49, cy + 14, 17, 25);
+            ctx.fillStyle = color; ctx.fillRect(cx - 100 + i * 49, cy + 8, 9, 9);
+            ctx.fillRect(cx - 97 + i * 49, cy + 5, 3, 4);
+          });
+          ctx.fillStyle = '#75dbff'; ctx.fillRect(cx - 146, cy + 34, 292, 4);
+        } else if (r.id === 4) {
+          drawPixelTable(cx - 137, cy + 32, 274, 82, '#334c6c');
+          ctx.fillStyle = 'rgba(76,196,255,0.34)'; ctx.fillRect(cx - 113, cy + 45, 226, 50);
+          ctx.strokeStyle = '#80e5ff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy + 69, 27, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 76, cy + 88); ctx.lineTo(cx - 29, cy + 53); ctx.lineTo(cx + 18, cy + 83); ctx.stroke();
+          ctx.fillStyle = '#ff6b68'; ctx.fillRect(cx - 78, cy + 85, 6, 6);
+          ctx.fillStyle = '#ffe079'; ctx.fillRect(cx + 48, cy + 57, 6, 6);
+          drawPixelFurniture(viewW * 0.17, cy + 51, 49, 58, '#655344', '#352b27');
+          drawPixelFurniture(viewW * 0.83 - 49, cy + 51, 49, 58, '#655344', '#352b27');
+        } else if (r.id === 5) {
+          drawPixelFurniture(viewW * 0.15, cy + 42, 74, 66, '#394c68', '#1c2b42');
+          drawPixelFurniture(viewW * 0.78, cy + 42, 70, 66, '#394c68', '#1c2b42');
+          drawStarfighter(cx, cy + 59, 1.25);
+          ctx.fillStyle = '#66d6ff'; ctx.fillRect(cx - 67, cy + 88, 16, 4); ctx.fillRect(cx + 51, cy + 88, 16, 4);
+          ctx.fillStyle = '#f1c95a'; ctx.fillRect(cx - 7, cy + 92, 14, 4);
+        } else if (r.id === 6) {
+          drawPixelShelf(viewW * 0.11, cy + 4, 96, 137);
+          drawPixelShelf(viewW * 0.79, cy + 4, 96, 137);
+          drawPixelFurniture(cx - 84, cy + 70, 168, 38, '#344969', '#1a2941');
+          drawHolocron(cx, cy + 55, 22);
+          drawHolocron(viewW * 0.19, cy + 27, 11);
+          drawHolocron(viewW * 0.81, cy + 27, 11);
+        } else if (r.id === 7) {
+          drawPixelTable(cx - 148, cy + 48, 296, 48, '#505c6e');
+          ctx.fillStyle = '#18283d'; ctx.fillRect(cx - 125, cy + 12, 250, 33);
+          for (var tool = 0; tool < 6; tool++) {
+            ctx.fillStyle = ['#f3c95a', '#6bdcff', '#d783ff'][tool % 3];
+            ctx.fillRect(cx - 100 + tool * 38, cy + 20, 18, 5);
+            ctx.fillRect(cx - 94 + tool * 38, cy + 16, 5, 14);
+          }
+          drawAstromech(viewW * 0.78, cy + 116, 0.72, '#d8b56c');
+          drawPixelFurniture(viewW * 0.13, cy + 71, 52, 56, '#56463c', '#302a2a');
+          ctx.fillStyle = '#70dfff'; ctx.fillRect(viewW * 0.145, cy + 82, 20, 5);
+        } else if (r.id === 8) {
+          drawPixelFurniture(cx - 166, cy + 23, 332, 81, '#2c3e5c', '#15243b');
+          ctx.fillStyle = '#09172c'; ctx.fillRect(cx - 151, cy + 33, 302, 61);
+          ctx.fillStyle = 'rgba(84,191,255,0.55)';
+          ctx.beginPath(); ctx.arc(cx, cy + 64, 27, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e8f4ff'; ctx.beginPath(); ctx.arc(cx, cy + 64, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#dfbd70'; ctx.beginPath(); ctx.arc(cx - 43, cy + 55, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#b3d3ec'; ctx.beginPath(); ctx.arc(cx + 53, cy + 71, 7, 0, Math.PI * 2); ctx.fill();
+          drawPixelFurniture(viewW * 0.15, cy + 63, 54, 73, '#5a6d82', '#2a3d55');
+          ctx.fillStyle = '#68d5ff'; ctx.fillRect(viewW * 0.165, cy + 72, 27, 5);
+        } else if (r.id === 9) {
+          drawPixelPlant(viewW * 0.18, cy + 45);
+          drawPixelPlant(viewW * 0.82, cy + 42);
+          drawPixelPlant(viewW * 0.25, cy + 115);
+          drawPixelPlant(viewW * 0.75, cy + 116);
+          ctx.fillStyle = '#593e31'; ctx.fillRect(cx - 92, cy + 86, 184, 18);
+          ctx.fillStyle = '#936342'; ctx.fillRect(cx - 86, cy + 79, 172, 14);
+          ctx.fillStyle = '#ff9d3e'; ctx.beginPath(); ctx.moveTo(cx, cy + 82); ctx.lineTo(cx - 15, cy + 105); ctx.lineTo(cx + 15, cy + 105); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffe47b'; ctx.fillRect(cx - 4, cy + 91, 8, 11);
+          drawPixelFurniture(viewW * 0.12, cy + 42, 57, 47, '#584537', '#322a25');
+          ctx.fillStyle = '#bb594c'; ctx.fillRect(viewW * 0.145, cy + 53, 10, 6);
+        } else if (r.id === 10) {
+          ctx.fillStyle = '#141e30'; ctx.fillRect(cx - 116, cy + 5, 232, 142);
+          ctx.strokeStyle = '#526a84'; ctx.lineWidth = 14;
+          ctx.beginPath(); ctx.arc(cx, cy + 76, 82, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#67cfff'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(cx, cy + 76, 62, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#111827'; ctx.fillRect(cx - 20, cy + 22, 40, 107);
+          ctx.fillStyle = '#56cfff'; ctx.fillRect(cx - 9, cy + 32, 18, 86);
+          ctx.fillStyle = '#d5e6ff'; ctx.fillRect(cx - 3, cy + 48, 6, 52);
+          drawPixelFurniture(viewW * 0.13, cy + 75, 82, 55, '#3c4a5b', '#202d3e');
+          drawPixelFurniture(viewW * 0.75, cy + 75, 82, 55, '#3c4a5b', '#202d3e');
+          for (var warning = 0; warning < 4; warning++) {
+            ctx.fillStyle = warning % 2 ? '#ff5c61' : '#ffd65c';
+            ctx.fillRect(viewW * 0.145 + warning * 15, cy + 89, 8, 6);
+            ctx.fillRect(viewW * 0.765 + warning * 15, cy + 89, 8, 6);
+          }
+        }
+      }
+
       function drawPixelRoom(r, ts) {
         var wallH = viewH * 0.20;
-        ctx.fillStyle = useRobotTheme ? '#586d78' : r.floor; ctx.fillRect(0, 0, viewW, viewH);
+        ctx.fillStyle = useRobotTheme ? '#586d78' : useStarWarsTheme ? '#111b2b' : r.floor;
+        ctx.fillRect(0, 0, viewW, viewH);
         var floorStep = r.id === 3 || r.id === 8 ? 40 : 48;
         for (var ty = wallH; ty < viewH; ty += 32) {
           var offset = Math.floor((ty - wallH) / 32) % 2 ? floorStep / 2 : 0;
           for (var tx = -offset; tx < viewW; tx += floorStep) {
-            ctx.fillStyle = 'rgba(255,255,255,0.055)';
+            ctx.fillStyle = useStarWarsTheme ? 'rgba(128,181,226,0.09)' : 'rgba(255,255,255,0.055)';
             ctx.fillRect(tx + 2, ty + 2, floorStep - 4, 28);
-            ctx.fillStyle = 'rgba(20,16,28,0.12)';
+            ctx.fillStyle = useStarWarsTheme ? 'rgba(4,10,22,0.42)' : 'rgba(20,16,28,0.12)';
             ctx.fillRect(tx, ty + 30, floorStep, 2);
             ctx.fillStyle = 'rgba(54,34,24,0.12)';
             ctx.fillRect(tx + 8, ty + 10, 15, 2);
@@ -366,8 +534,9 @@
             ctx.fillRect(tx + 17, ty + 26, 12, 2);
           }
         }
-        ctx.fillStyle = useRobotTheme ? '#263b49' : r.wall; ctx.fillRect(0, 0, viewW, wallH);
-        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        ctx.fillStyle = useRobotTheme ? '#263b49' : useStarWarsTheme ? '#091326' : r.wall;
+        ctx.fillRect(0, 0, viewW, wallH);
+        ctx.fillStyle = useStarWarsTheme ? 'rgba(132,172,219,0.08)' : 'rgba(255,255,255,0.09)';
         for (var panel = 0; panel < viewW; panel += 96) ctx.fillRect(panel + 4, 18, 82, wallH - 30);
         if (useRobotTheme) {
           ctx.fillStyle = '#59d8dc';
@@ -379,11 +548,56 @@
             ctx.fillRect(viewW * 0.9 - light * 12, wallH * 0.4, 6, 6);
           }
           ctx.globalAlpha = 1;
+        } else if (useStarWarsTheme) {
+          ctx.fillStyle = '#243750';
+          ctx.fillRect(viewW * 0.07, wallH * 0.73, viewW * 0.86, 7);
+          ctx.fillStyle = '#70cfff';
+          for (var consoleLight = 0; consoleLight < 12; consoleLight++) {
+            ctx.globalAlpha = 0.62 + Math.sin(ts / 240 + consoleLight) * 0.3;
+            ctx.fillRect(viewW * 0.09 + consoleLight * viewW * 0.069, wallH * 0.74, 6, 4);
+          }
+          ctx.globalAlpha = 1;
         }
-        ctx.fillStyle = '#34251f'; ctx.fillRect(0, wallH - 9, viewW, 13);
-        ctx.fillStyle = '#9b7048'; ctx.fillRect(0, wallH + 4, viewW, 7);
+        ctx.fillStyle = useStarWarsTheme ? '#26354a' : '#34251f';
+        ctx.fillRect(0, wallH - 9, viewW, 13);
+        ctx.fillStyle = useStarWarsTheme ? '#51647b' : '#9b7048';
+        ctx.fillRect(0, wallH + 4, viewW, 7);
 
-        if (r.id !== 9 && r.id !== 10) {
+        if (useStarWarsTheme) {
+          [viewW * 0.17, viewW * 0.83].forEach(function (wx, windowIndex) {
+            ctx.fillStyle = '#28384d'; ctx.fillRect(wx - 49, 20, 98, 69);
+            ctx.fillStyle = r.id === 9 ? '#234338' : r.id === 10 ? '#322935' : '#101d36';
+            ctx.fillRect(wx - 42, 26, 84, 57);
+            if (r.id === 9) {
+              for (var tree = 0; tree < 5; tree++) {
+                var treeX = wx - 36 + tree * 18;
+                ctx.fillStyle = '#60452e'; ctx.fillRect(treeX + 6, 49 + (tree % 2) * 6, 4, 31);
+                ctx.fillStyle = tree % 2 ? '#48734d' : '#648c54';
+                ctx.fillRect(treeX, 35 + (tree % 2) * 5, 16, 21);
+              }
+            } else {
+              for (var star = 0; star < 12; star++) {
+                ctx.fillStyle = star % 4 === 0 ? '#8fcfff' : '#e5efff';
+                ctx.fillRect(wx - 35 + (star * 23 + windowIndex * 11) % 70, 31 + (star * 17) % 45, 2, 2);
+              }
+              if (r.id === 10) {
+                ctx.fillStyle = '#7b5d72';
+                ctx.beginPath(); ctx.arc(wx, 54, 16, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#172032';
+                ctx.beginPath(); ctx.arc(wx, 54, 10, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+            ctx.strokeStyle = '#60738d'; ctx.lineWidth = 4;
+            ctx.strokeRect(wx - 45, 23, 90, 63);
+            ctx.fillStyle = '#40536a'; ctx.fillRect(wx - 49, 86, 98, 5);
+          });
+          ctx.fillStyle = '#263952'; ctx.fillRect(viewW * 0.5 - 33, 27, 66, 51);
+          ctx.fillStyle = '#13233a'; ctx.fillRect(viewW * 0.5 - 26, 33, 52, 38);
+          ctx.fillStyle = '#70cfff';
+          ctx.fillRect(viewW * 0.5 - 19, 40, 38, 3);
+          ctx.fillRect(viewW * 0.5 - 12, 50, 24, 3);
+          ctx.fillStyle = '#ffcb61'; ctx.fillRect(viewW * 0.5 - 4, 60, 8, 5);
+        } else if (r.id !== 9 && r.id !== 10) {
           [viewW * 0.17, viewW * 0.83].forEach(function (wx) {
             ctx.fillStyle = '#543b2a'; ctx.fillRect(wx - 37, 22, 74, 65);
             ctx.fillStyle = '#82b6c5'; ctx.fillRect(wx - 31, 28, 62, 53);
@@ -409,8 +623,10 @@
         }
 
         var rugX = viewW * 0.29, rugY = viewH * 0.46, rugW = viewW * 0.42, rugH = viewH * 0.25;
-        ctx.fillStyle = useRobotTheme ? '#182c37' : '#49362e'; ctx.fillRect(rugX, rugY, rugW, rugH);
-        ctx.fillStyle = useRobotTheme ? '#3c7880' : r.rug; ctx.fillRect(rugX + 5, rugY + 5, rugW - 10, rugH - 10);
+        ctx.fillStyle = useRobotTheme ? '#182c37' : useStarWarsTheme ? '#26364a' : '#49362e';
+        ctx.fillRect(rugX, rugY, rugW, rugH);
+        ctx.fillStyle = useRobotTheme ? '#3c7880' : useStarWarsTheme ? '#334963' : r.rug;
+        ctx.fillRect(rugX + 5, rugY + 5, rugW - 10, rugH - 10);
         if (use50RunsTheme) {
           ctx.fillStyle = '#f4f5ed';
           for (var lane = 0; lane < 4; lane++) {
@@ -423,26 +639,41 @@
             ctx.fillRect(rugX + 12 + finish * ((rugW - 24) / 14), rugY + rugH - 10, 8, 7);
           }
         }
-        ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        ctx.fillRect(rugX + 12, rugY + 12, rugW - 24, 3);
-        ctx.fillRect(rugX + 12, rugY + rugH - 15, rugW - 24, 3);
-        ctx.fillStyle = 'rgba(255,231,171,0.28)';
-        for (var motif = 0; motif < 14; motif++) {
-          var motifX = rugX + 20 + motif * ((rugW - 40) / 14);
-          ctx.fillRect(motifX, rugY + rugH * 0.35, 4, 4);
-          ctx.fillRect(motifX + 4, rugY + rugH * 0.35 + 4, 4, 4);
-          ctx.fillRect(motifX, rugY + rugH * 0.35 + 8, 4, 4);
-          ctx.fillRect(motifX + 4, rugY + rugH * 0.35 + 12, 4, 4);
-        }
-        ctx.fillStyle = '#e1bd77';
-        for (var fringe = 0; fringe < 9; fringe++) {
-          var fringeX = rugX + 12 + fringe * ((rugW - 24) / 9);
-          ctx.fillRect(fringeX, rugY - 3, 3, 4);
-          ctx.fillRect(fringeX, rugY + rugH - 1, 3, 4);
+        if (useStarWarsTheme) {
+          ctx.strokeStyle = '#6dcfff'; ctx.lineWidth = 3;
+          ctx.strokeRect(rugX + 16, rugY + 16, rugW - 32, rugH - 32);
+          ctx.fillStyle = 'rgba(109,207,255,0.55)';
+          for (var padLight = 0; padLight < 8; padLight++) {
+            var padX = rugX + 27 + padLight * ((rugW - 54) / 7);
+            ctx.fillRect(padX, rugY + 10, 8, 3);
+            ctx.fillRect(padX, rugY + rugH - 13, 8, 3);
+          }
+          ctx.fillStyle = '#6dcfff';
+          ctx.fillRect(rugX + rugW * 0.5 - 3, rugY + 22, 6, rugH - 44);
+        } else {
+          ctx.fillStyle = 'rgba(255,255,255,0.18)';
+          ctx.fillRect(rugX + 12, rugY + 12, rugW - 24, 3);
+          ctx.fillRect(rugX + 12, rugY + rugH - 15, rugW - 24, 3);
+          ctx.fillStyle = 'rgba(255,231,171,0.28)';
+          for (var motif = 0; motif < 14; motif++) {
+            var motifX = rugX + 20 + motif * ((rugW - 40) / 14);
+            ctx.fillRect(motifX, rugY + rugH * 0.35, 4, 4);
+            ctx.fillRect(motifX + 4, rugY + rugH * 0.35 + 4, 4, 4);
+            ctx.fillRect(motifX, rugY + rugH * 0.35 + 8, 4, 4);
+            ctx.fillRect(motifX + 4, rugY + rugH * 0.35 + 12, 4, 4);
+          }
+          ctx.fillStyle = '#e1bd77';
+          for (var fringe = 0; fringe < 9; fringe++) {
+            var fringeX = rugX + 12 + fringe * ((rugW - 24) / 9);
+            ctx.fillRect(fringeX, rugY - 3, 3, 4);
+            ctx.fillRect(fringeX, rugY + rugH - 1, 3, 4);
+          }
         }
 
         var cx = viewW * 0.5, py = viewH * 0.32;
-        if (r.id === 1) {
+        if (useStarWarsTheme) {
+          drawStarWarsRoomProps(r, ts);
+        } else if (r.id === 1) {
           drawPixelFurniture(cx - 152, py, 304, 78, '#b4443e', '#71312f');
           ctx.fillStyle = '#d56b54'; ctx.fillRect(cx - 137, py + 9, 122, 47); ctx.fillRect(cx + 15, py + 9, 122, 47);
           ctx.fillStyle = '#efc75d'; ctx.fillRect(cx - 82, py + 14, 42, 30);
@@ -589,7 +820,7 @@
             drawRunFoodTable(viewW * 0.20, viewH * 0.58);
           }
         }
-        drawPixelPlant(viewW * 0.12, viewH * 0.53);
+        if (!useStarWarsTheme) drawPixelPlant(viewW * 0.12, viewH * 0.53);
         if (useRobotTheme) drawRobotVisitors(ts, r.id);
         if (use50RunsTheme) {
           ctx.fillStyle = 'rgba(7,88,120,0.08)';
@@ -598,12 +829,13 @@
       }
 
   global.GameSceneAssets = {
-    drawPixelRoom: function (canvasContext, width, height, room, time, themed, robotThemed) {
+    drawPixelRoom: function (canvasContext, width, height, room, time, themed, robotThemed, starWarsThemed) {
       ctx = canvasContext;
       viewW = width;
       viewH = height;
       use50RunsTheme = themed;
       useRobotTheme = robotThemed;
+      useStarWarsTheme = starWarsThemed;
       drawPixelRoom(room, time);
     }
   };

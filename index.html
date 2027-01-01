@@ -936,44 +936,15 @@
       }
       function drawPixelRoom(r, ts) {
         if (isStarWarsTheme) {
-          ctx.save();
-          var wallHeight = viewH * 0.22;
-          ctx.fillStyle = '#101b30'; ctx.fillRect(0, 0, viewW, viewH);
-          ctx.fillStyle = '#091326'; ctx.fillRect(0, 0, viewW, wallHeight);
-          ctx.fillStyle = '#1c2a43';
-          for (var deckY = wallHeight; deckY < viewH; deckY += 34) {
-            ctx.fillRect(0, deckY, viewW, 2);
-            for (var deckX = 0; deckX < viewW; deckX += 86) {
-              ctx.strokeStyle = 'rgba(125,174,255,0.12)';
-              ctx.strokeRect(deckX + ((deckY / 34) % 2) * 43, deckY + 2, 43, 30);
-            }
-          }
-          ctx.fillStyle = '#15233a';
-          ctx.fillRect(viewW * 0.08, wallHeight * 0.25, viewW * 0.2, wallHeight * 0.55);
-          ctx.fillRect(viewW * 0.72, wallHeight * 0.25, viewW * 0.2, wallHeight * 0.55);
-          ctx.fillStyle = '#263d5e';
-          ctx.fillRect(viewW * 0.09, wallHeight * 0.32, viewW * 0.18, wallHeight * 0.42);
-          ctx.fillRect(viewW * 0.73, wallHeight * 0.32, viewW * 0.18, wallHeight * 0.42);
-          ctx.fillStyle = '#70a5ff';
-          ctx.fillRect(viewW * 0.11, wallHeight * 0.4, viewW * 0.14, 3);
-          ctx.fillRect(viewW * 0.75, wallHeight * 0.4, viewW * 0.14, 3);
-          ctx.fillStyle = '#b94d72';
-          ctx.fillRect(viewW * 0.11, wallHeight * 0.58, viewW * 0.05, 4);
-          ctx.fillRect(viewW * 0.81, wallHeight * 0.58, viewW * 0.05, 4);
-          for (var star = 0; star < 36; star++) {
-            var x = ((star * 97 + r.id * 31) % 997) / 997 * viewW;
-            var y = ((star * 53 + r.id * 17) % 211) / 211 * wallHeight * 0.86;
-            ctx.fillStyle = star % 5 === 0 ? 'rgba(125,174,255,0.8)' : 'rgba(255,255,255,0.55)';
-            ctx.fillRect(x, y, star % 7 === 0 ? 3 : 2, star % 7 === 0 ? 3 : 2);
-          }
-          ctx.restore();
+          var starWarsScene = { id: r.id, floor: '#111b2b', wall: '#091326', rug: '#334963' };
+          window.GameSceneAssets.drawPixelRoom(ctx, viewW, viewH, starWarsScene, ts, false, false, true);
         } else {
           var scene = is50RunsTheme
             ? { id: r.id, floor: '#707a76', wall: '#405760', rug: '#a4cf2a' }
             : isRobotTheme
               ? { id: r.id, floor: '#586d78', wall: '#263b49', rug: '#3c7880' }
               : r;
-          window.GameSceneAssets.drawPixelRoom(ctx, viewW, viewH, scene, ts, is50RunsTheme, isRobotTheme);
+          window.GameSceneAssets.drawPixelRoom(ctx, viewW, viewH, scene, ts, is50RunsTheme, isRobotTheme, false);
         }
       }
 
