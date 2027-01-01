@@ -2706,6 +2706,11 @@
               updateDifficultyHint(playerCard);
             });
           })(card);
+          (function (playerCard) {
+            playerCard.querySelector('[data-player-name]').addEventListener('input', function () {
+              updateDifficultyHint(playerCard);
+            });
+          })(card);
           updateDifficultyHint(card);
         }
         document.getElementById('setupError').textContent = '';
@@ -2721,7 +2726,8 @@
           hint.textContent = 'Schwierigkeit folgt dem Alter.';
           return;
         }
-        var level = getDifficultyLevel(age);
+        var isOlivia = card.querySelector('[data-player-name]').value.trim().toLowerCase() === 'olivia';
+        var level = isOlivia ? 3 : getDifficultyLevel(age);
         hint.textContent = level === 10
           ? 'Spieler-Level 10 von 10: normale Rätsel auf Level 9 begrenzt; Level 10 nur im Easteregg.'
           : 'Spieler-Level ' + level + ' von 10: ' + DIFFICULTY_NAMES[level - 1];
@@ -2805,7 +2811,7 @@
             pants: outfit.pants,
             age: age,
             isChild: isChild,
-            difficultyLevel: getDifficultyLevel(age),
+            difficultyLevel: name.toLowerCase() === 'olivia' ? 3 : getDifficultyLevel(age),
             height: isChild ? 0.42 + (age / 17) * 0.52 : 0.94 + (Math.min(age, 58) - 18) / 40 * 0.12,
             hair: hair,
             hairLength: hairLength,
